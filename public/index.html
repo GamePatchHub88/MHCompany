@@ -150,6 +150,14 @@ footer a:hover{color:#fff}
 @media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.fgrid{grid-template-columns:1fr}}
 
+.contract{margin-top:26px}
+.ct{padding:6px 0 18px}.ct h3{font-size:22px;font-weight:900;margin-bottom:4px}
+.ct h4{color:var(--red);font-size:16px;margin:16px 0 2px}.ct p{color:var(--mute);padding:0}
+.ct .note{font-size:14px;margin-bottom:14px}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.parties div{border-inline-start:4px solid var(--red);padding:6px 14px;background:var(--soft);border-radius:6px;color:var(--mute)}
+.parties b{color:var(--ink)}.sign{margin-top:24px}
+@media(max-width:560px){.parties{grid-template-columns:1fr}}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
@@ -212,13 +220,28 @@ footer a:hover{color:#fff}
 </div></section>
 
 <section id="process" class="alt"><div class="wrap">
-  <div class="head"><h2>آلية العمل</h2><p class="sub">أربع خطوات من الفكرة إلى الإطلاق.</p></div>
+  <div class="head"><h2>آلية العمل</h2><p class="sub">خمس خطوات من الاتفاق إلى الإطلاق، نبدأها دائمًا بعقد واضح.</p></div>
   <ol class="steps">
-    <li><span>1</span><h3>نفهم فكرتك</h3><p>نسمع منك الهدف والمتطلبات ونحدد النطاق والموعد.</p></li>
-    <li><span>2</span><h3>نصمّم</h3><p>نعرض عليك التصميم ونعدّله حتى توافق عليه.</p></li>
-    <li><span>3</span><h3>نبرمج</h3><p>نبني المشروع ونطلعك على التقدم أولًا بأول.</p></li>
-    <li><span>4</span><h3>نسلّم وندعم</h3><p>نطلق المشروع ونتابع معك بعد التسليم.</p></li>
+    <li><span>1</span><h3>نوقّع عقدًا إلكترونيًا</h3><p>قبل أي عمل نكتب عقدًا واضحًا يحدد النطاق والأتعاب والمدة والتزامات الطرفين.</p></li>
+    <li><span>2</span><h3>نفهم فكرتك</h3><p>نسمع منك الهدف والمتطلبات ونحدد خطة العمل.</p></li>
+    <li><span>3</span><h3>نصمّم</h3><p>نعرض عليك التصميم ونعدّله حتى توافق عليه.</p></li>
+    <li><span>4</span><h3>نبرمج</h3><p>نبني المشروع ونطلعك على التقدم أولًا بأول.</p></li>
+    <li><span>5</span><h3>نسلّم وندعم</h3><p>نطلق المشروع ونتابع معك بعد التسليم.</p></li>
   </ol>
+  <details class="contract"><summary>اطلع على نموذج العقد</summary><div class="ct">
+    <h3>عقد عمل حر (فري لانس)</h3>
+    <p class="note">نموذج عام. الأسماء والمبالغ والتواريخ تُكتب عند توقيع كل عقد.</p>
+    <div class="parties"><div><b>الطرف الأول (مقدّم الخدمة)</b><br>[الاسم] — MH Company</div><div><b>الطرف الثاني (العميل)</b><br>[الاسم]</div></div>
+    <h4>1) موضوع العقد</h4><p>تطوير وصيانة [الموقع أو التطبيق أو النظام] الخاص بالطرف الثاني، ويشمل التصميم والبرمجة والتحديثات المتفق عليها.</p>
+    <h4>2) مدة العمل</h4><p>يبدأ العمل بتاريخ [التاريخ] ويستمر حتى تسليم المشروع أو حتى يتفق الطرفان على تاريخ إنهاء العمل.</p>
+    <h4>3) الأتعاب والدفعات</h4><p>تُسدَّد الأتعاب بالجنيه المصري على دفعات متتابعة حسب الاتفاق: الدفعة الأولى [المبلغ]، الدفعة الثانية [المبلغ]، وهكذا، ويُحدَّد في العقد إن كانت هناك دفعة شهرية للصيانة والمتابعة.</p>
+    <h4>4) التزامات الطرف الأول</h4><p>تنفيذ الأعمال بجودة واحترافية وفي مواعيدها، والحفاظ على سرية بيانات الدخول والمعلومات التجارية، وإعادة أي صلاحيات للطرف الثاني عند انتهاء التعاون.</p>
+    <h4>5) التزامات الطرف الثاني</h4><p>توفير المحتوى والصلاحيات اللازمة في وقتها، والرد على الاستفسارات، وسداد المستحقات في مواعيدها.</p>
+    <h4>6) الملكية</h4><p>يملك الطرف الثاني المشروع ومحتواه بعد سداد المستحقات، ويحق للطرف الأول عرض العمل ضمن معرض أعماله ما لم يُتفق على غير ذلك.</p>
+    <h4>7) حدود المسؤولية</h4><p>لا يضمن الطرف الأول نتائج محددة (متابعين أو مبيعات)، ولا يتحمل مسؤولية أعطال خدمات الغير (الاستضافة والدومين وبوابات الدفع) ما لم تنتج عن مخالفة منه.</p>
+    <h4>8) الإنهاء والأحكام العامة</h4><p>يحق لأي طرف إنهاء التعاون بإخطار كتابي، ويستحق الطرف الأول أتعاب ما نُفِّذ فعليًا حتى الإنهاء مع تسليم الملفات والصلاحيات. تُسوّى الخلافات بالتفاهم أولًا، وإلا فوفق القانون المصري.</p>
+    <div class="parties sign"><div><b>الطرف الأول</b><br>التوقيع: ____________</div><div><b>الطرف الثاني</b><br>التوقيع: ____________</div></div>
+  </div></details>
 </div></section>
 
 <section id="team"><div class="wrap">
