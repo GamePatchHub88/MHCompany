@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة الإدارة | MH Company</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:#f3f4f6;color:#222}
+.w{max-width:760px;margin:auto;padding:20px}
+.box{background:#fff;padding:20px;margin-bottom:18px;border-top:4px solid #ee2024}
+h1,h2{margin:0 0 12px}input,textarea{width:100%;padding:10px;margin-bottom:10px;border:1px solid #bbb;font:inherit}
+button{background:#222;color:#fff;border:0;padding:10px 22px;font:inherit;cursor:pointer;border-radius:99px}
+button.d{background:#ee2024;padding:6px 14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+#msg{color:#ee2024;min-height:24px}
+</style></head>
+<body><div class="w">
+<div class="box" id="login"><h1>تسجيل الدخول</h1>
+  <input id="pw" type="password" placeholder="كلمة مرور الإدارة"><button onclick="login()">دخول</button></div>
+
+<div id="app" hidden>
+  <div class="box"><h2>إعدادات الموقع</h2>
+    <input id="jobLink" placeholder="رابط تقديم طلب العمل (https://...)">
+    <button onclick="saveSettings()">حفظ الإعدادات</button></div>
+  <div class="box"><h2 id="ft">إضافة عضو</h2>
+    <input id="name" placeholder="الاسم"><input id="role" placeholder="المسمى الوظيفي">
+    <input id="photo" placeholder="رابط الصورة (اختياري)"><textarea id="bio" rows="2" placeholder="نبذة (اختياري)"></textarea>
+    <input id="order" type="number" placeholder="الترتيب (0 يظهر أولًا)">
+    <button onclick="save()">حفظ العضو</button> <button class="d" onclick="resetForm()">إلغاء</button></div>
+  <div class="box"><h2>الأعضاء</h2><div id="list"></div></div>
+</div>
+<p id="msg"></p></div>
+<script>
+let token = localStorage.getItem('t'), editId = null, team = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = t => $('msg').textContent = t || '';
+const api = async (url, method = 'GET', body) => {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body && JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) { if (r.status === 401 && url !== '/api/login') { localStorage.removeItem('t'); location.reload(); } throw new Error(d.error || 'خطأ'); }
+  return d;
+};
+async function login() {
+  try { token = (await api('/api/login', 'POST', { password: $('pw').value })).token; localStorage.setItem('t', token); init(); }
+  catch (e) { say(e.message); }
+}
+async function init() {
+  $('login').hidden = true; $('app').hidden = false;
+  const s = await api('/api/settings'); $('jobLink').value = s.jobLink || '';
+  load();
+}
+async function load() {
+  team = await api('/api/team');
+  $('list').innerHTML = team.map(m => `<div class="row"><span>${esc(m.name)} — ${esc(m.role)}</span>
+    <span><button onclick="edit('${m._id}')">تعديل</button> <button class="d" onclick="del('${m._id}')">حذف</button></span></div>`).join('') || 'لا يوجد أعضاء بعد.';
+}
+async function saveSettings() { try { await api('/api/settings', 'PUT', { jobLink: $('jobLink').value }); say('تم حفظ الإعدادات'); } catch (e) { say(e.message); } }
+const fields = ['name', 'role', 'photo', 'bio', 'order'];
+async function save() {
+  const b = {}; fields.forEach(f => b[f] = $(f).value); b.order = Number(b.order) || 0;
+  try { await (editId ? api('/api/team/' + editId, 'PUT', b) : api('/api/team', 'POST', b)); resetForm(); load(); say('تم الحفظ'); }
+  catch (e) { say(e.message); }
+}
+function edit(id) { const m = team.find(x => x._id === id); editId = id; fields.forEach(f => $(f).value = m[f] ?? ''); $('ft').textContent = 'تعديل عضو'; scrollTo(0, 0); }
+function resetForm() { editId = null; fields.forEach(f => $(f).value = ''); $('ft').textContent = 'إضافة عضو'; }
+async function del(id) { if (confirm('حذف هذا العضو؟')) { await api('/api/team/' + id, 'DELETE'); load(); } }
+if (token) init().catch(() => {});
+</script></body></html>

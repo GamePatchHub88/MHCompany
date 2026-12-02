@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MH Company | خدمات برمجية</title>
+<meta name="description" content="شركة MH Company للخدمات البرمجية منذ 2026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--red:#ee2024;--bg:#fff;--soft:#f3f4f6;--mute:#5b6068}
+*{box-sizing:border-box;margin:0}
+body{font-family:Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.8}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-weight:900;font-size:22px;letter-spacing:.5px;direction:ltr}
+.logo b{color:var(--red)}
+.logo img{height:44px;display:block}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:10px 26px;border-radius:99px;font-weight:600;border:0;cursor:pointer}
+.btn.red{background:var(--red)}
+.hero{background:var(--ink);color:#fff;clip-path:polygon(0 0,100% 0,100% 88%,0 100%);padding:90px 0 130px}
+.hero h1{font-size:clamp(34px,7vw,68px);font-weight:900;line-height:1.25;max-width:760px}
+.hero h1 span{color:var(--red)}
+.hero p{max-width:560px;margin:20px 0 32px;color:#d4d6da;font-size:19px}
+.hero .btn+.btn{margin-inline-start:10px;background:transparent;border:2px solid #fff}
+section{padding:70px 0}
+h2{font-size:32px;font-weight:900;margin-bottom:8px}
+.sub{color:var(--mute);margin-bottom:34px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.services div{background:var(--soft);padding:24px;border-inline-start:5px solid var(--red)}
+.services h3{font-size:19px}
+.services p{color:var(--mute);font-size:15px}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.card{border:2px solid var(--ink);padding:22px;text-align:center;background:#fff}
+.card .ph{width:104px;height:104px;border-radius:50%;margin:0 auto 12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:900;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:19px}
+.card .role{color:var(--red);font-weight:600}
+.card p{color:var(--mute);font-size:14px;margin-top:6px}
+.join{background:var(--red);color:#fff;text-align:center}
+.join .btn{background:#fff;color:var(--ink);margin-top:14px}
+footer{background:var(--ink);color:#c9ccd1;padding:30px 0;text-align:center;font-size:15px}
+footer a{color:#fff}
+.empty{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap"><header>
+  <div class="logo"><img src="logo.png" alt="MH Company" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'MH <b>COMPANY</b>'}))"></div>
+  <a class="btn" id="waTop" href="#contact">تواصل معنا</a>
+</header></div>
+
+<div class="hero"><div class="wrap">
+  <h1>نبني لك البرمجيات التي <span>تُشغّل عملك</span></h1>
+  <p>MH Company شركة خدمات برمجية منذ 2026. مواقع، تطبيقات، وأنظمة مخصصة تُسلَّم في موعدها.</p>
+  <a class="btn red" id="waHero" href="#contact">ابدأ مشروعك</a><a class="btn" href="#team">تعرّف على الفريق</a>
+</div></div>
+
+<section><div class="wrap">
+  <h2>خدماتنا</h2><p class="sub">ما نقدمه لعملائنا</p>
+  <div class="services">
+    <div><h3>تطوير المواقع</h3><p>مواقع سريعة ومتجاوبة مع لوحة تحكم لإدارة المحتوى.</p></div>
+    <div><h3>تطبيقات الويب والموبايل</h3><p>تطبيقات مخصصة لاحتياجات نشاطك.</p></div>
+    <div><h3>الأنظمة والـ APIs</h3><p>أنظمة خلفية وربط بين الخدمات وقواعد البيانات.</p></div>
+  </div>
+</div></section>
+
+<section id="team" style="background:var(--soft)"><div class="wrap">
+  <h2>فريق العمل</h2><p class="sub">الأشخاص الذين يعملون على مشاريعك</p>
+  <div class="team" id="team"><p class="empty">جارٍ التحميل…</p></div>
+</div></section>
+
+<section class="join"><div class="wrap">
+  <h2>انضم إلى الشركة</h2><p>هل تريد العمل معنا؟ قدّم طلبك الآن.</p>
+  <a class="btn" id="jobLink" href="#" target="_blank" rel="noopener">تقديم طلب عمل</a>
+</div></section>
+
+<section id="contact"><div class="wrap" style="text-align:center">
+  <h2>تواصل معنا</h2><p class="sub">نرد عليك على واتساب</p>
+  <a class="btn red" id="wa" href="https://wa.me/201110742678" target="_blank" rel="noopener">واتساب: 01110742678</a>
+</div></section>
+
+<footer><div class="wrap">
+  © 2026 MH Company — المؤسس: محمد أحمد حلمي أبورة |
+  <a href="https://mohamedahmedhelmi.vercel.app/" target="_blank" rel="noopener">معرض أعمال المؤسس</a>
+</div></footer>
+
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u) ? u : '';
+(async () => {
+  const wa = 'https://wa.me/201110742678';
+  ['waTop','waHero'].forEach(id => document.getElementById(id).href = '#contact');
+  try {
+    const s = await (await fetch('/api/settings')).json();
+    const j = document.getElementById('jobLink');
+    if (safeUrl(s.jobLink)) j.href = s.jobLink; else j.style.display = 'none';
+  } catch {}
+  const box = document.getElementById('team');
+  try {
+    const t = await (await fetch('/api/team')).json();
+    box.innerHTML = t.length ? t.map(m => `
+      <article class="card">
+        <div class="ph">${safeUrl(m.photo) ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : esc(m.name.charAt(0))}</div>
+        <h3>${esc(m.name)}</h3><div class="role">${esc(m.role)}</div>
+        ${m.bio ? `<p>${esc(m.bio)}</p>` : ''}
+      </article>`).join('') : '<p class="empty">سيتم إضافة أعضاء الفريق قريبًا.</p>';
+  } catch { box.innerHTML = '<p class="empty">تعذّر تحميل الفريق.</p>'; }
+})();
+</script>
+</body>
+</html>
