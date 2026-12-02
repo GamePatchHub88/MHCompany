@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const path = require('path');
+const fs = require('fs');
 
 const { MONGODB_URI, ADMIN_PASSWORD, JWT_SECRET, PORT = 3000 } = process.env;
 if (!MONGODB_URI || !ADMIN_PASSWORD || !JWT_SECRET) {
@@ -34,6 +35,30 @@ const applicationSchema = new mongoose.Schema({
 }, { timestamps: true });
 applicationSchema.index({ createdAt: -1 });
 const Application = mongoose.model('Application', applicationSchema);
+
+// الأعمال (معرض المشاريع)
+const workSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  description: { type: String, required: true, trim: true, maxlength: 600 },
+  image: { type: String, required: true },
+  link: { type: String, default: '', maxlength: 500 },
+  order: { type: Number, default: 0 }
+}, { timestamps: true });
+workSchema.index({ order: 1, createdAt: 1 });
+const Work = mongoose.model('Work', workSchema);
+
+// طلبات بدء العمل من العملاء
+const SERVICES = ['website', 'desktop', 'pages', 'other'];
+const requestSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  phone: { type: String, required: true, trim: true, maxlength: 25 },
+  service: { type: String, enum: SERVICES, default: 'other' },
+  budget: { type: String, default: '', maxlength: 60 },
+  details: { type: String, required: true, trim: true, maxlength: 1500 },
+  status: { type: String, enum: ['new', 'contacted', 'done'], default: 'new' }
+}, { timestamps: true });
+requestSchema.index({ createdAt: -1 });
+const WorkRequest = mongoose.model('WorkRequest', requestSchema);
 
 /* ========== أدوات مساعدة ========== */
 const httpErr = (status, message) => Object.assign(new Error(message), { status, expose: true });
@@ -81,6 +106,14 @@ app.use('/api', async (req, res, next) => {
 const CDN_HTML = 'public, max-age=0, s-maxage=300, stale-while-revalidate=600';
 const CDN_ASSET = 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800';
 app.get('/admin.html', (_, res) => res.redirect(301, '/admin'));
+// الصفحة الرئيسية: نحقن عنوان الموقع الحقيقي في الكانونيكال وبيانات السيو
+const INDEX_HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const originOf = req => {
+  const h = req.get('host') || '';
+  return (/^[a-z0-9.\-:]+$/i.test(h) ? req.protocol : 'https') + '://' + (/^[a-z0-9.\-:]+$/i.test(h) ? h : 'localhost');
+};
+app.get('/index.html', (_, res) => res.redirect(301, '/'));
+app.get('/', (req, res) => res.set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': CDN_HTML, 'Vary': 'Host' }).send(INDEX_HTML.replace(/%ORIGIN%/g, originOf(req))));
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '1d',
   setHeaders: (res, f) => res.set('Cache-Control', f.endsWith('.html') ? CDN_HTML : CDN_ASSET)
@@ -138,8 +171,12 @@ const getSettings = async () => { const o = {}; (await Setting.find().lean()).fo
 
 // طلب واحد للصفحة الرئيسية بدل اثنين (أسرع، ويقلّل الاتصالات بالقاعدة)
 app.get('/api/public', pub, wrap(async (_, res) => {
-  const [team, settings] = await Promise.all([Member.find().sort({ order: 1, createdAt: 1 }).select('name role bio photo').lean(), getSettings()]);
-  res.json({ team, settings });
+  const [team, settings, works] = await Promise.all([
+    Member.find().sort({ order: 1, createdAt: 1 }).select('name role bio photo').lean(),
+    getSettings(),
+    Work.find().sort({ order: 1, createdAt: -1 }).select('name description image link').lean()
+  ]);
+  res.json({ team, settings, works });
 }));
 
 app.get('/api/team', pub, wrap(async (_, res) => res.json(await getTeam())));
@@ -165,6 +202,57 @@ app.put('/api/settings', auth, wrap(async (req, res) => {
   }
   res.json({ ok: true });
 }));
+
+/* ========== الأعمال ========== */
+app.get('/api/works', pub, wrap(async (_, res) => res.json(await Work.find().sort({ order: 1, createdAt: -1 }).lean())));
+const workBody = b => {
+  const name = String(b.name ?? '').trim(), description = String(b.description ?? '').trim();
+  const image = String(b.image ?? '').trim(), link = String(b.link ?? '').trim();
+  if (!name || !description) throw httpErr(400, 'اسم المشروع والوصف مطلوبان');
+  if (!image || !PHOTO_RE.test(image)) throw httpErr(400, 'صورة المشروع مطلوبة');
+  if (link && (!isUrl(link) || link.length > 500)) throw httpErr(400, 'الرابط يجب أن يبدأ بـ https://');
+  return { name: name.slice(0, 80), description: description.slice(0, 600), image, link, order: Number(b.order) || 0 };
+};
+app.post('/api/works', auth, wrap(async (req, res) => res.status(201).json(await Work.create(workBody(req.body)))));
+app.put('/api/works/:id', auth, wrap(async (req, res) => {
+  const w = await Work.findByIdAndUpdate(req.params.id, workBody(req.body), { new: true, runValidators: true });
+  if (!w) throw httpErr(404, 'المشروع غير موجود');
+  res.json(w);
+}));
+app.delete('/api/works/:id', auth, wrap(async (req, res) => { await Work.findByIdAndDelete(req.params.id); res.json({ ok: true }); }));
+
+/* ========== طلب بدء عمل (عام) ========== */
+const reqTries = new Map();
+app.post('/api/request', wrap(async (req, res) => {
+  const { name, phone, service, budget, details, website } = req.body || {};
+  if (website) return res.json({ ok: true }); // فخ للبوتات
+  const ip = req.ip, now = Date.now();
+  if (reqTries.size > 500) for (const [k, v] of reqTries) if (now - v.at > 3600e3) reqTries.delete(k);
+  const t = reqTries.get(ip) || { n: 0, at: now };
+  if (now - t.at > 3600e3) { t.n = 0; t.at = now; }
+  if (t.n >= 5) throw httpErr(429, 'أرسلت طلبات كثيرة، حاول بعد قليل أو راسلنا على واتساب');
+  const recent = await WorkRequest.countDocuments({ createdAt: { $gt: new Date(now - 3600e3) } });
+  if (recent >= 60) throw httpErr(429, 'طلبات كثيرة، حاول بعد قليل');
+  const n = String(name || '').trim(), p = String(phone || '').trim(), d = String(details || '').trim(), b = String(budget || '').trim();
+  if (n.length < 2 || n.length > 80) throw httpErr(400, 'اكتب اسمك (حتى 80 حرفًا)');
+  if (!/^\+?[\d\s\-()]{7,20}$/.test(p)) throw httpErr(400, 'اكتب رقم هاتف أو واتساب صحيحًا');
+  if (!SERVICES.includes(service)) throw httpErr(400, 'اختر نوع الخدمة');
+  if (d.length < 10) throw httpErr(400, 'اشرح فكرتك في 10 أحرف على الأقل');
+  if (d.length > 1500) throw httpErr(400, 'الوصف أطول من المسموح (1500 حرف)');
+  if (b.length > 60) throw httpErr(400, 'الميزانية أطول من المسموح');
+  await WorkRequest.create({ name: n, phone: p, service, budget: b, details: d });
+  t.n++; reqTries.set(ip, t);
+  res.status(201).json({ ok: true });
+}));
+
+app.get('/api/requests', auth, wrap(async (_, res) => res.json(await WorkRequest.find().sort({ createdAt: -1 }).limit(1000).lean())));
+app.put('/api/requests/:id', auth, wrap(async (req, res) => {
+  if (!['new', 'contacted', 'done'].includes(req.body.status)) throw httpErr(400, 'حالة غير صحيحة');
+  const r = await WorkRequest.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true });
+  if (!r) throw httpErr(404, 'الطلب غير موجود');
+  res.json(r);
+}));
+app.delete('/api/requests/:id', auth, wrap(async (req, res) => { await WorkRequest.findByIdAndDelete(req.params.id); res.json({ ok: true }); }));
 
 /* ========== التقديم (عام) ========== */
 app.post('/api/apply', wrap(async (req, res) => {
@@ -208,13 +296,15 @@ app.get('/api/health', wrap(async (req, res) => {
 const imgId = u => (/\/api\/img\/([a-f0-9]{24})/.exec(u || '') || [])[1];
 async function orphans() {
   const used = new Set();
-  const [members, apps, all] = await Promise.all([
+  const [members, apps, works, all] = await Promise.all([
     Member.find({}, 'photo').lean(),
     Application.find({}, 'cardImage').lean(),
+    Work.find({}, 'image').lean(),
     Img.aggregate([{ $project: { size: { $bsonSize: '$$ROOT' }, createdAt: 1 } }])
   ]);
   members.forEach(m => used.add(imgId(m.photo)));
   apps.forEach(a => used.add(imgId(a.cardImage)));
+  works.forEach(w => used.add(imgId(w.image)));
   return all.filter(i => !used.has(String(i._id)) && Date.now() - new Date(i.createdAt) > 3600e3);
 }
 app.get('/api/admin/storage', auth, async (_, res) => {
@@ -224,7 +314,7 @@ app.get('/api/admin/storage', auth, async (_, res) => {
       return { name, docs: r.docs, bytes: r.bytes, max: r.max };
     };
     const [cols, db, o] = await Promise.all([
-      Promise.all([['الصور', Img], ['طلبات التقديم', Application], ['أعضاء الفريق', Member], ['الإعدادات', Setting]].map(stat)),
+      Promise.all([['الصور', Img], ['طلبات التقديم', Application], ['طلبات العمل', WorkRequest], ['الأعمال', Work], ['أعضاء الفريق', Member], ['الإعدادات', Setting]].map(stat)),
       mongoose.connection.db.stats().then(s => ({ dataSize: s.dataSize, storageSize: s.storageSize, indexSize: s.indexSize })).catch(() => null),
       orphans()
     ]);
@@ -238,13 +328,14 @@ app.post('/api/admin/cleanup', auth, wrap(async (_, res) => {
 }));
 
 /* ========== SEO والصفحات ========== */
-app.get('/robots.txt', (req, res) => res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${req.protocol}://${req.get('host')}/sitemap.xml\n`));
-app.get('/sitemap.xml', (req, res) => res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${req.protocol}://${req.get('host')}/</loc></url></urlset>`));
+const BUILT = new Date().toISOString().slice(0, 10);
+app.get('/robots.txt', (req, res) => res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${originOf(req)}/sitemap.xml\n`));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${originOf(req)}/</loc><lastmod>${BUILT}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>${originOf(req)}/og.png</image:loc><image:title>MH Company</image:title></image:image></url></urlset>`));
 
 app.get('/admin', (_, res) => res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 app.use('/api', (_, res) => res.status(404).json({ error: 'غير موجود' }));
-app.use((_, res) => res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404</title><body style="font-family:Tahoma,sans-serif;background:#06070d;color:#fff;display:grid;place-items:center;min-height:100vh;text-align:center" dir="rtl"><div><h1 style="font-size:64px;margin:0;color:#ee2024">404</h1><p>الصفحة غير موجودة.</p><a style="color:#fff" href="/">العودة للرئيسية</a></div>'));
+app.use((_, res) => res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404</title><body style="font-family:Tahoma,sans-serif;background:#06070d;color:#fff;display:grid;place-items:center;min-height:100vh;text-align:center" dir="rtl"><div><h1 style="font-size:64px;margin:0;color:#ee2024">404</h1><p>الصفحة غير موجودة.</p><a style="color:#fff" href="/">العودة للرئيسية</a></div>'));
 
 /* ========== معالج الأخطاء ========== */
 const TYPE_MSG = { 'entity.too.large': 'حجم الطلب كبير', 'entity.parse.failed': 'بيانات غير صالحة' };
