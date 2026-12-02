@@ -19,7 +19,7 @@ const Member = mongoose.model('Member', new mongoose.Schema({
 }, { timestamps: true }));
 
 const Setting = mongoose.model('Setting', new mongoose.Schema({ key: { type: String, unique: true }, value: String }));
-const Img = mongoose.model('Img', new mongoose.Schema({ data: Buffer, type: String }, { timestamps: true }));
+const Img = mongoose.model('Img', new mongoose.Schema({ data: Buffer, mime: { type: String, default: 'image/jpeg' } }, { timestamps: true }));
 const Application = mongoose.model('Application', new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 80 },
   jobTitle: { type: String, required: true, trim: true, maxlength: 80 },
@@ -50,7 +50,7 @@ async function saveImage(dataUrl) {
   if (!m) throw new Error('صيغة الصورة غير مدعومة (PNG / JPG / WEBP)');
   const data = Buffer.from(m[2], 'base64');
   if (data.length > 1.5 * 1024 * 1024) throw new Error('الصورة كبيرة، الحد الأقصى 1.5 ميجا');
-  const img = await Img.create({ data, type: m[1] });
+  const img = await Img.create({ data, mime: m[1] });
   return '/api/img/' + img._id;
 }
 
@@ -58,7 +58,7 @@ app.get('/api/img/:id', async (req, res) => {
   try {
     const img = await Img.findById(req.params.id);
     if (!img) return res.sendStatus(404);
-    res.set({ 'Content-Type': img.type, 'Cache-Control': 'public, max-age=31536000, immutable' }).send(img.data);
+    res.set({ 'Content-Type': img.mime || 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' }).send(Buffer.from(img.data));
   } catch { res.sendStatus(404); }
 });
 
