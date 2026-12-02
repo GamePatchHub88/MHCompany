@@ -13,7 +13,7 @@
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button{font:inherit;cursor:pointer;touch-action:manipulation;border:0;border-radius:10px;padding:9px 18px;background:var(--ink);color:#fff;font-weight:700}
 button:disabled{opacity:.6;cursor:wait}button.red{background:var(--red)}button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}button.sm{padding:5px 12px;font-size:14px}
-input,textarea,select{max-width:100%;min-width:0;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 label{font-weight:700;font-size:14px;display:grid;gap:5px;margin-bottom:12px}
 #login{max-width:380px;width:calc(100% - 32px);margin:12vh auto;background:#fff;padding:30px;border-radius:20px;border-top:5px solid var(--red)}
 .top{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:10px;flex-wrap:wrap}
@@ -31,8 +31,7 @@ h2{font-size:20px;margin-bottom:14px}
 .mrow{display:flex;gap:12px;align-items:center}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar input,.bar select{width:auto;flex:1 1 140px;min-width:0}
 .tag{font-size:12px;padding:2px 10px;border-radius:99px;font-weight:700}
-.new{background:#fff1c2}.accepted,.done{background:#c9f1d6}.rejected{background:#ffd3d4}.contacted{background:#d6e8ff}
-.det{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;max-height:160px;overflow:auto}
+.new{background:#fff1c2}.accepted{background:#c9f1d6}.rejected{background:#ffd3d4}
 .pv{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pv img{width:80px;height:80px;border-radius:50%;object-fit:cover}
 #toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));inset-inline:20px auto;max-width:calc(100% - 40px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:9}
 .mute{color:var(--mute)}a{color:var(--red);font-weight:600}
@@ -46,7 +45,7 @@ h2{font-size:20px;margin-bottom:14px}
 .rs.good{background:#effaf3;border-color:#c9f1d6}.rs ul{margin:6px 0 0;padding-inline-start:20px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;text-align:start;border-bottom:1px solid var(--line)}
 .tw{overflow-x:auto}
-@media(max-width:600px){input,textarea,select{font-size:16px}.item,.box{min-width:0}.det{max-height:220px}.top{padding:10px 12px}.top img{height:34px}.tabs button{padding:8px 12px;font-size:14px}.box{padding:16px}.chk{grid-template-columns:28px 1fr}.chk b.v{grid-column:2;white-space:normal}.stat b{font-size:28px}}
+@media(max-width:600px){.top{padding:10px 12px}.top img{height:34px}.tabs button{padding:8px 12px;font-size:14px}.box{padding:16px}.chk{grid-template-columns:28px 1fr}.chk b.v{grid-column:2;white-space:normal}.stat b{font-size:28px}}
 </style></head>
 <body>
 <div id="login"><h2>تسجيل الدخول</h2>
@@ -56,15 +55,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;t
 <div id="app" hidden>
   <div class="top"><img src="/logo-light.svg" alt="MH Company">
     <div class="tabs" id="tabs">
-      <button data-t="dash" class="on">الرئيسية</button><button data-t="team">الفريق</button><button data-t="works">الأعمال</button>
-      <button data-t="reqs">طلبات العمل <span id="badge2"></span></button>
-      <button data-t="apps">طلبات التوظيف <span id="badge"></span></button><button data-t="set">الإعدادات</button><button data-t="perf">الأداء والتخزين</button>
+      <button data-t="dash" class="on">الرئيسية</button><button data-t="team">الفريق</button>
+      <button data-t="apps">الطلبات <span id="badge"></span></button><button data-t="set">الإعدادات</button><button data-t="perf">الأداء والتخزين</button>
     </div>
     <span><a href="/" target="_blank" style="color:#fff">الموقع ↗</a> <button class="ghost sm" onclick="logout()">خروج</button></span>
   </div>
   <div class="w">
     <section id="t-dash"><div class="stats" id="stats"></div>
-      <div class="box" style="margin-top:18px"><h2>آخر طلبات العمل</h2><div id="recentReq"></div><h2 style="margin-top:22px">آخر طلبات التوظيف</h2><div id="recent"></div></div></section>
+      <div class="box" style="margin-top:18px"><h2>آخر الطلبات</h2><div id="recent"></div></div></section>
 
     <section id="t-team" hidden>
       <div class="box"><h2 id="ft">إضافة عضو</h2>
@@ -75,23 +73,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;t
         <label>الترتيب (الأصغر يظهر أولًا)<input id="order" type="number" value="0"></label>
         <button class="red" onclick="saveMember()">حفظ العضو</button> <button class="ghost" onclick="resetForm()">إلغاء</button></div>
       <div class="grid" id="list"></div></section>
-
-
-    <section id="t-works" hidden>
-      <div class="box"><h2 id="wt">إضافة مشروع</h2>
-        <div class="pv"><div id="wPv"></div><div><button class="ghost" onclick="$('wFile').click()">رفع صورة المشروع</button>
-          <input type="file" id="wFile" accept="image/png,image/jpeg,image/webp" hidden><p class="mute" style="font-size:13px">يتم تصغير الصورة تلقائيًا (يفضّل صورة أفقية)</p></div></div><br>
-        <label>اسم المشروع<input id="wName" maxlength="80"></label>
-        <label>الوصف<textarea id="wDesc" rows="3" maxlength="600"></textarea></label>
-        <label>رابط المشروع (اختياري)<input id="wLink" type="url" dir="ltr" placeholder="https://..."></label>
-        <label>الترتيب (الأصغر يظهر أولًا)<input id="wOrder" type="number" value="0"></label>
-        <button class="red" onclick="saveWork()">حفظ المشروع</button> <button class="ghost" onclick="resetWork()">إلغاء</button></div>
-      <div class="grid" id="wList"></div></section>
-
-    <section id="t-reqs" hidden>
-      <div class="bar"><input id="rq" placeholder="بحث بالاسم أو الهاتف أو الوصف" oninput="renderReqs()">
-        <select id="rst" onchange="renderReqs()"><option value="">كل الحالات</option><option value="new">جديد</option><option value="contacted">تم التواصل</option><option value="done">مكتمل</option></select></div>
-      <div class="grid" id="reqs"></div></section>
 
     <section id="t-apps" hidden>
       <div class="bar"><input id="q" placeholder="بحث بالاسم أو المسمى" oninput="renderApps()">
@@ -121,9 +102,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const safe = u => /^(https?:\/\/|\/api\/img\/)/i.test(u) ? u : '';
 const ST = { new: 'جديد', accepted: 'مقبول', rejected: 'مرفوض' };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
-let token = store.get('t'), editId = null, team = [], apps = [], photo = '', works = [], reqs = [], wEditId = null, wImage = '';
-const RST = { new: 'جديد', contacted: 'تم التواصل', done: 'مكتمل' };
-const SVC = { website: 'تطوير موقع', desktop: 'برنامج كمبيوتر', pages: 'إدارة صفحات', other: 'شيء آخر' };
+let token = store.get('t'), editId = null, team = [], apps = [], photo = '';
 let toastT; const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = 'none', 2800); };
 const api = async (url, method = 'GET', body) => {
   let r;
@@ -151,22 +130,19 @@ function shrink(file, max = 600) {
 }
 $('tabs').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (!t) return;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ['dash','team','works','reqs','apps','set','perf'].forEach(x => $('t-' + x).hidden = x !== t);
+  ['dash','team','apps','set','perf'].forEach(x => $('t-' + x).hidden = x !== t);
   if (t === 'perf' && !$('stBox').dataset.l) loadStorage(); };
 
 async function init() {
   $('login').hidden = true; $('app').hidden = false;
   const s = await api(fresh('/api/settings')); $('jobsOpen').value = s.jobsOpen === 'false' ? 'false' : 'true';
-  await Promise.all([loadTeam(), loadApps(), loadWorks(), loadReqs()]);
+  await Promise.all([loadTeam(), loadApps()]);
 }
 function renderStats() {
   const n = apps.filter(a => a.status === 'new').length;
-  const rn = reqs.filter(r => r.status === 'new').length;
-  $('badge2').textContent = rn ? `(${rn})` : '';
-  $('stats').innerHTML = [['أعضاء الفريق', team.length], ['الأعمال', works.length], ['طلبات عمل جديدة', rn], ['طلبات توظيف', apps.length], ['توظيف جديد', n], ['مقبول', apps.filter(a => a.status === 'accepted').length]]
+  $('stats').innerHTML = [['أعضاء الفريق', team.length], ['كل الطلبات', apps.length], ['طلبات جديدة', n], ['مقبول', apps.filter(a => a.status === 'accepted').length]]
     .map(([l, v]) => `<div class="stat"><b>${v}</b>${l}</div>`).join('');
   $('badge').textContent = n ? `(${n})` : '';
-  $('recentReq').innerHTML = reqs.slice(0, 5).map(r => `<div class="mrow" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><b>${esc(r.name)}</b><span class="mute">${esc(SVC[r.service] || '')}</span><span class="tag ${r.status}">${RST[r.status]}</span></div>`).join('') || '<p class="mute">لا توجد طلبات عمل بعد.</p>';
   $('recent').innerHTML = apps.slice(0, 5).map(a => `<div class="mrow" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(a.name)}</b><span class="mute">${esc(a.jobTitle)}</span><span class="tag ${a.status}">${ST[a.status]}</span></div>`).join('') || '<p class="mute">لا توجد طلبات بعد.</p>';
 }
 // الفريق
@@ -187,47 +163,7 @@ async function saveMember() {
 function editM(id) { const m = team.find(x => x._id === id); editId = id; $('name').value = m.name; $('role').value = m.role; $('bio').value = m.bio || ''; $('order').value = m.order || 0; photo = m.photo || ''; pv(); $('ft').textContent = 'تعديل عضو'; scrollTo(0, 0); }
 function resetForm() { editId = null; ['name','role','bio'].forEach(f => $(f).value = ''); $('order').value = 0; photo = ''; pv(); $('ft').textContent = 'إضافة عضو'; }
 async function delM(id) { if (!confirm('حذف هذا العضو؟')) return; try { await api('/api/team/' + id, 'DELETE'); loadTeam(); toast('تم الحذف'); } catch (e) { toast(e.message); } }
-
-// الأعمال
-function wpv() { $('wPv').innerHTML = safe(wImage) ? `<img class="th" style="width:140px;height:90px;border-radius:10px;object-fit:cover" src="${esc(wImage)}" alt="">` : '<div class="av" style="border-radius:10px;width:140px;height:90px">صورة</div>'; }
-$('wFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
-  try { toast('جارٍ الرفع…'); wImage = (await api('/api/upload', 'POST', { image: await shrink(f, 1000) })).url; wpv(); toast('تم رفع الصورة'); } catch (x) { toast(x.message); } e.target.value = ''; };
-async function loadWorks() { works = await api(fresh('/api/works')); renderWorks(); renderStats(); }
-function renderWorks() {
-  $('wList').innerHTML = works.map(w => `<div class="item">
-    ${safe(w.image) ? `<img class="th" src="${esc(w.image)}" alt="${esc(w.name)}" loading="lazy" decoding="async">` : ''}
-    <div><b>${esc(w.name)}</b></div><div class="mute" style="font-size:14px">${esc(w.description)}</div>
-    ${/^https?:\/\//i.test(w.link || '') ? `<div><a href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">رابط المشروع ↗</a></div>` : ''}
-    <div><button class="sm" onclick="editW('${w._id}')">تعديل</button> <button class="sm red" onclick="delW('${w._id}')">حذف</button></div></div>`).join('') || '<p class="mute">لا توجد أعمال بعد.</p>';
-}
-async function saveWork() {
-  const b = { name: $('wName').value.trim(), description: $('wDesc').value.trim(), link: $('wLink').value.trim(), image: wImage, order: Number($('wOrder').value) || 0 };
-  if (!b.name || !b.description) return toast('اسم المشروع والوصف مطلوبان');
-  if (!b.image) return toast('ارفع صورة المشروع');
-  if (b.link && !/^https?:\/\//i.test(b.link)) b.link = 'https://' + b.link;
-  try { await (wEditId ? api('/api/works/' + wEditId, 'PUT', b) : api('/api/works', 'POST', b)); resetWork(); loadWorks(); toast('تم الحفظ'); } catch (e) { toast(e.message); }
-}
-function editW(id) { const w = works.find(x => x._id === id); wEditId = id; $('wName').value = w.name; $('wDesc').value = w.description; $('wLink').value = w.link || ''; $('wOrder').value = w.order || 0; wImage = w.image || ''; wpv(); $('wt').textContent = 'تعديل مشروع'; scrollTo(0, 0); }
-function resetWork() { wEditId = null; ['wName','wDesc','wLink'].forEach(f => $(f).value = ''); $('wOrder').value = 0; wImage = ''; wpv(); $('wt').textContent = 'إضافة مشروع'; }
-async function delW(id) { if (!confirm('حذف هذا المشروع؟')) return; try { await api('/api/works/' + id, 'DELETE'); loadWorks(); toast('تم الحذف'); } catch (e) { toast(e.message); } }
-// طلبات العمل
-async function loadReqs() { reqs = await api('/api/requests'); renderReqs(); renderStats(); }
-function renderReqs() {
-  const q = $('rq').value.trim().toLowerCase(), st = $('rst').value;
-  const l = reqs.filter(r => (!st || r.status === st) && (!q || (r.name + r.phone + r.details + r.budget).toLowerCase().includes(q)));
-  $('reqs').innerHTML = l.map(r => { const ph = String(r.phone).replace(/[^\d+]/g, ''); const wa = ph.replace(/^\+/, '').replace(/^0/, '20');
-    return `<div class="item">
-    <div><b>${esc(r.name)}</b> <span class="tag ${r.status}">${RST[r.status]}</span></div>
-    <div class="mute">${esc(SVC[r.service] || '')}${r.budget ? ' · الميزانية: ' + esc(r.budget) : ''}</div>
-    <div class="det">${esc(r.details)}</div>
-    <div><a href="tel:${esc(ph)}" dir="ltr">${esc(r.phone)}</a> · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer">واتساب ↗</a></div>
-    <div class="mute" style="font-size:12px">${new Date(r.createdAt).toLocaleString('ar-EG')}</div>
-    <div class="mrow"><select onchange="setRst('${r._id}',this.value)">${Object.entries(RST).map(([k, v]) => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
-    <button class="sm red" onclick="delR('${r._id}')">حذف</button></div></div>`; }).join('') || '<p class="mute">لا توجد طلبات عمل مطابقة.</p>';
-}
-async function setRst(id, status) { try { await api('/api/requests/' + id, 'PUT', { status }); loadReqs(); toast('تم التحديث'); } catch (e) { toast(e.message); } }
-async function delR(id) { if (!confirm('حذف الطلب نهائيًا؟')) return; try { await api('/api/requests/' + id, 'DELETE'); loadReqs(); toast('تم الحذف'); } catch (e) { toast(e.message); } }
-// طلبات التوظيف
+// الطلبات
 async function loadApps() { apps = await api('/api/applications'); renderApps(); renderStats(); }
 function renderApps() {
   const q = $('q').value.trim().toLowerCase(), st = $('st').value;
@@ -313,6 +249,6 @@ async function loadStorage() {
   } catch (e) { box.innerHTML = `<p style="color:#ee2024">${esc(e.message)}</p>`; }
 }
 async function cleanup() { if (!confirm('حذف الصور غير المستخدمة نهائيًا؟')) return; try { const r = await api('/api/admin/cleanup', 'POST'); toast(`تم حذف ${r.deleted} صورة (${fmtB(r.bytes)})`); loadStorage(); } catch (e) { toast(e.message); } }
-pv(); wpv(); if (token) init().catch(e => toast(e.message));
+pv(); if (token) init().catch(e => toast(e.message));
 $('pw').addEventListener('keydown', e => e.key === 'Enter' && login());
 </script></body></html>
