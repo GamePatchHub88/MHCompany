@@ -98,6 +98,20 @@ footer a:hover{color:#fff}
 @media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.fgrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+dialog{border:0;border-radius:24px;padding:0;width:min(520px,94vw);box-shadow:0 40px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(22,24,29,.65);backdrop-filter:blur(4px)}
+.form{padding:30px;display:grid;gap:14px}
+.form h3{font-size:24px;font-weight:900}
+.form label{font-weight:700;font-size:14px;display:grid;gap:6px}
+.form input[type=text],.form input[type=url]{padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit}
+.form input:focus{border-color:var(--red);outline:0}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mute);cursor:pointer;display:block}
+.drop img{max-width:100%;max-height:170px;border-radius:10px;display:block;margin:auto}
+.drop input{display:none}
+.hp{position:absolute;left:-9999px}
+#fmsg{min-height:22px;font-weight:600}#fmsg.err{color:var(--red)}#fmsg.ok{color:#14803c}
+.frow{display:flex;gap:10px;justify-content:flex-end}
+.join #closed{font-weight:700;color:#ffb4b5}
 </style>
 </head>
 <body>
@@ -138,7 +152,7 @@ footer a:hover{color:#fff}
 
 <section class="join" id="careers"><div class="wrap"><div class="box">
   <div><h2>انضم إلى الشركة</h2><p>هل تريد العمل معنا؟ قدّم طلبك الآن.</p></div>
-  <a class="btn white" id="jobLink" href="#" target="_blank" rel="noopener">تقديم طلب عمل</a>
+  <button class="btn white" id="applyBtn" type="button">تقديم طلب عمل</button><span id="closed" hidden>التقديم مغلق حاليًا</span>
 </div></div></section>
 
 <section class="contact" id="contact"><div class="wrap">
@@ -160,17 +174,27 @@ footer a:hover{color:#fff}
   <div class="fbar"><span>© 2026 MH Company. جميع الحقوق محفوظة.</span><a href="#top">العودة للأعلى ↑</a></div>
 </div></footer>
 
+<dialog id="dlg"><form class="form" id="applyForm" novalidate>
+  <h3>تقديم طلب عمل</h3>
+  <label>الاسم الكامل<input type="text" id="aName" maxlength="80" autocomplete="name" required></label>
+  <label>المسمى الوظيفي<input type="text" id="aJob" maxlength="80" placeholder="مثال: مطور Node.js" required></label>
+  <label>رابط المشاريع<input type="url" id="aLink" placeholder="https://..." required></label>
+  <label>صورة البطاقة (الهوية أو بطاقتك)
+    <span class="drop" id="drop"><span id="dropTxt">اضغط لاختيار صورة من جهازك</span><img id="prev" alt="" hidden><input type="file" id="aImg" accept="image/png,image/jpeg,image/webp"></span></label>
+  <input class="hp" id="aWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div id="fmsg" role="status"></div>
+  <div class="frow"><button type="button" class="btn dark" id="cancel">إغلاق</button><button class="btn red" id="send">إرسال الطلب</button></div>
+</form></dialog>
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl = u => /^https?:\/\//i.test(u) ? u : '';
+const safeUrl = u => /^(https?:\/\/|\/api\/img\/)/i.test(u) ? u : '';
 const burger = document.getElementById('burger'), links = document.getElementById('links');
 burger.onclick = () => burger.setAttribute('aria-expanded', links.classList.toggle('open'));
 links.onclick = e => { if (e.target.tagName === 'A') { links.classList.remove('open'); burger.setAttribute('aria-expanded', false); } };
 (async () => {
   try {
     const s = await (await fetch('/api/settings')).json();
-    const j = document.getElementById('jobLink');
-    if (safeUrl(s.jobLink)) j.href = s.jobLink; else j.style.display = 'none';
+    if (s.jobsOpen === 'false') { document.getElementById('applyBtn').hidden = true; document.getElementById('closed').hidden = false; }
   } catch {}
   const box = document.getElementById('teamBox');
   try {
@@ -183,6 +207,43 @@ links.onclick = e => { if (e.target.tagName === 'A') { links.classList.remove('o
       </article>`).join('') : '<p class="empty">سيتم إضافة أعضاء الفريق قريبًا.</p>';
   } catch { box.innerHTML = '<p class="empty">تعذّر تحميل الفريق.</p>'; }
 })();
+
+// ===== نموذج التقديم =====
+const $ = id => document.getElementById(id), dlg = $('dlg'); let imgData = '';
+$('applyBtn').onclick = () => dlg.showModal();
+$('cancel').onclick = () => dlg.close();
+$('drop').onclick = () => $('aImg').click();
+const say = (t, c) => { $('fmsg').textContent = t || ''; $('fmsg').className = c || ''; };
+function shrink(file, max = 700) {
+  return new Promise((ok, no) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      ok(c.toDataURL('image/jpeg', .85));
+    };
+    img.onerror = () => no(new Error('تعذّر قراءة الصورة')); img.src = u;
+  });
+}
+$('aImg').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { imgData = await shrink(f); $('prev').src = imgData; $('prev').hidden = false; $('dropTxt').hidden = true; say(''); }
+  catch (err) { say(err.message, 'err'); }
+};
+$('applyForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!imgData) return say('اختر صورة البطاقة', 'err');
+  $('send').disabled = true; say('جارٍ الإرسال…');
+  try {
+    const r = await fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: $('aName').value, jobTitle: $('aJob').value, projectsLink: $('aLink').value, cardImage: imgData, website: $('aWeb').value }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || 'حدث خطأ');
+    say('تم إرسال طلبك بنجاح. سنتواصل معك قريبًا.', 'ok'); e.target.reset(); imgData = ''; $('prev').hidden = true; $('dropTxt').hidden = false;
+    setTimeout(() => dlg.close(), 2200);
+  } catch (err) { say(err.message, 'err'); }
+  $('send').disabled = false;
+};
 </script>
 </body>
 </html>

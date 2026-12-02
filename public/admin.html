@@ -4,66 +4,155 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>لوحة الإدارة | MH Company</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:#f3f4f6;color:#222}
-.w{max-width:760px;margin:auto;padding:20px}
-.box{background:#fff;padding:20px;margin-bottom:18px;border-top:4px solid #ee2024}
-h1,h2{margin:0 0 12px}input,textarea{width:100%;padding:10px;margin-bottom:10px;border:1px solid #bbb;font:inherit}
-button{background:#222;color:#fff;border:0;padding:10px 22px;font:inherit;cursor:pointer;border-radius:99px}
-button.d{background:#ee2024;padding:6px 14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
-#msg{color:#ee2024;min-height:24px}
+:root{--ink:#16181d;--red:#ee2024;--soft:#f5f6f8;--line:#e6e8ec;--mute:#5d636d}
+*{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:var(--soft);color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 18px;background:var(--ink);color:#fff;font-weight:700}
+button.red{background:var(--red)}button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}button.sm{padding:5px 12px;font-size:14px}
+input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+label{font-weight:700;font-size:14px;display:grid;gap:5px;margin-bottom:12px}
+#login{max-width:380px;margin:12vh auto;background:#fff;padding:30px;border-radius:20px;border-top:5px solid var(--red)}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:10px;flex-wrap:wrap}
+.top img{height:40px}.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:transparent;color:#c8ccd3}.tabs button.on{background:var(--red);color:#fff}
+.w{max-width:1000px;margin:22px auto;padding:0 16px}
+.box{background:#fff;border-radius:18px;padding:22px;margin-bottom:18px;border:1px solid var(--line)}
+h2{font-size:20px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:#fff;border-radius:18px;padding:20px;border:1px solid var(--line)}.stat b{font-size:34px;display:block;color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px}
+.item .th{width:100%;height:150px;object-fit:cover;border-radius:10px;background:var(--soft)}
+.av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px}
+.mrow{display:flex;gap:12px;align-items:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar input,.bar select{width:auto;flex:1;min-width:140px}
+.tag{font-size:12px;padding:2px 10px;border-radius:99px;font-weight:700}
+.new{background:#fff1c2}.accepted{background:#c9f1d6}.rejected{background:#ffd3d4}
+.pv{display:flex;gap:12px;align-items:center}.pv img{width:80px;height:80px;border-radius:50%;object-fit:cover}
+#toast{position:fixed;bottom:20px;inset-inline-start:20px;background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:9}
+.mute{color:var(--mute)}a{color:var(--red);font-weight:600}
 </style></head>
-<body><div class="w">
-<div class="box" id="login"><h1>تسجيل الدخول</h1>
-  <input id="pw" type="password" placeholder="كلمة مرور الإدارة"><button onclick="login()">دخول</button></div>
+<body>
+<div id="login"><h2>تسجيل الدخول</h2>
+  <label>كلمة مرور الإدارة<input id="pw" type="password" autocomplete="current-password"></label>
+  <button class="red" onclick="login()">دخول</button></div>
 
 <div id="app" hidden>
-  <div class="box"><h2>إعدادات الموقع</h2>
-    <input id="jobLink" placeholder="رابط تقديم طلب العمل (https://...)">
-    <button onclick="saveSettings()">حفظ الإعدادات</button></div>
-  <div class="box"><h2 id="ft">إضافة عضو</h2>
-    <input id="name" placeholder="الاسم"><input id="role" placeholder="المسمى الوظيفي">
-    <input id="photo" placeholder="رابط الصورة (اختياري)"><textarea id="bio" rows="2" placeholder="نبذة (اختياري)"></textarea>
-    <input id="order" type="number" placeholder="الترتيب (0 يظهر أولًا)">
-    <button onclick="save()">حفظ العضو</button> <button class="d" onclick="resetForm()">إلغاء</button></div>
-  <div class="box"><h2>الأعضاء</h2><div id="list"></div></div>
+  <div class="top"><img src="/logo-light.svg" alt="MH Company">
+    <div class="tabs" id="tabs">
+      <button data-t="dash" class="on">الرئيسية</button><button data-t="team">الفريق</button>
+      <button data-t="apps">الطلبات <span id="badge"></span></button><button data-t="set">الإعدادات</button>
+    </div>
+    <span><a href="/" target="_blank" style="color:#fff">الموقع ↗</a> <button class="ghost sm" onclick="logout()">خروج</button></span>
+  </div>
+  <div class="w">
+    <section id="t-dash"><div class="stats" id="stats"></div>
+      <div class="box" style="margin-top:18px"><h2>آخر الطلبات</h2><div id="recent"></div></div></section>
+
+    <section id="t-team" hidden>
+      <div class="box"><h2 id="ft">إضافة عضو</h2>
+        <div class="pv"><div id="pvBox"></div><div><button class="ghost" onclick="$('file').click()">رفع صورة من الجهاز</button>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden><p class="mute" style="font-size:13px">يتم تصغير الصورة تلقائيًا</p></div></div><br>
+        <label>الاسم<input id="name"></label><label>المسمى الوظيفي<input id="role"></label>
+        <label>نبذة (اختياري)<textarea id="bio" rows="2"></textarea></label>
+        <label>الترتيب (الأصغر يظهر أولًا)<input id="order" type="number" value="0"></label>
+        <button class="red" onclick="saveMember()">حفظ العضو</button> <button class="ghost" onclick="resetForm()">إلغاء</button></div>
+      <div class="grid" id="list"></div></section>
+
+    <section id="t-apps" hidden>
+      <div class="bar"><input id="q" placeholder="بحث بالاسم أو المسمى" oninput="renderApps()">
+        <select id="st" onchange="renderApps()"><option value="">كل الحالات</option><option value="new">جديد</option><option value="accepted">مقبول</option><option value="rejected">مرفوض</option></select>
+        <button class="ghost" onclick="exportCsv()">تصدير CSV</button></div>
+      <div class="grid" id="apps"></div></section>
+
+    <section id="t-set" hidden><div class="box"><h2>الإعدادات</h2>
+      <label>التقديم على الوظائف<select id="jobsOpen"><option value="true">مفتوح</option><option value="false">مغلق</option></select></label>
+      <button class="red" onclick="saveSettings()">حفظ</button></div></section>
+  </div>
 </div>
-<p id="msg"></p></div>
+<div id="toast"></div>
+
 <script>
-let token = localStorage.getItem('t'), editId = null, team = [];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const say = t => $('msg').textContent = t || '';
+const safe = u => /^(https?:\/\/|\/api\/img\/)/i.test(u) ? u : '';
+const ST = { new: 'جديد', accepted: 'مقبول', rejected: 'مرفوض' };
+let token = localStorage.getItem('t'), editId = null, team = [], apps = [], photo = '';
+const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2500); };
 const api = async (url, method = 'GET', body) => {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body && JSON.stringify(body) });
   const d = await r.json();
-  if (!r.ok) { if (r.status === 401 && url !== '/api/login') { localStorage.removeItem('t'); location.reload(); } throw new Error(d.error || 'خطأ'); }
+  if (!r.ok) { if (r.status === 401 && url !== '/api/login') logout(); throw new Error(d.error || 'خطأ'); }
   return d;
 };
-async function login() {
-  try { token = (await api('/api/login', 'POST', { password: $('pw').value })).token; localStorage.setItem('t', token); init(); }
-  catch (e) { say(e.message); }
+async function login() { try { token = (await api('/api/login', 'POST', { password: $('pw').value })).token; localStorage.setItem('t', token); init(); } catch (e) { toast(e.message); } }
+function logout() { localStorage.removeItem('t'); location.reload(); }
+function shrink(file, max = 600) {
+  return new Promise((ok, no) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .85)); };
+    img.onerror = () => no(new Error('تعذّر قراءة الصورة')); img.src = u;
+  });
 }
+$('tabs').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (!t) return;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ['dash','team','apps','set'].forEach(x => $('t-' + x).hidden = x !== t); };
+
 async function init() {
   $('login').hidden = true; $('app').hidden = false;
-  const s = await api('/api/settings'); $('jobLink').value = s.jobLink || '';
-  load();
+  const s = await api('/api/settings'); $('jobsOpen').value = s.jobsOpen === 'false' ? 'false' : 'true';
+  await Promise.all([loadTeam(), loadApps()]);
 }
-async function load() {
-  team = await api('/api/team');
-  $('list').innerHTML = team.map(m => `<div class="row"><span>${esc(m.name)} — ${esc(m.role)}</span>
-    <span><button onclick="edit('${m._id}')">تعديل</button> <button class="d" onclick="del('${m._id}')">حذف</button></span></div>`).join('') || 'لا يوجد أعضاء بعد.';
+function renderStats() {
+  const n = apps.filter(a => a.status === 'new').length;
+  $('stats').innerHTML = [['أعضاء الفريق', team.length], ['كل الطلبات', apps.length], ['طلبات جديدة', n], ['مقبول', apps.filter(a => a.status === 'accepted').length]]
+    .map(([l, v]) => `<div class="stat"><b>${v}</b>${l}</div>`).join('');
+  $('badge').textContent = n ? `(${n})` : '';
+  $('recent').innerHTML = apps.slice(0, 5).map(a => `<div class="mrow" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(a.name)}</b><span class="mute">${esc(a.jobTitle)}</span><span class="tag ${a.status}">${ST[a.status]}</span></div>`).join('') || '<p class="mute">لا توجد طلبات بعد.</p>';
 }
-async function saveSettings() { try { await api('/api/settings', 'PUT', { jobLink: $('jobLink').value }); say('تم حفظ الإعدادات'); } catch (e) { say(e.message); } }
-const fields = ['name', 'role', 'photo', 'bio', 'order'];
-async function save() {
-  const b = {}; fields.forEach(f => b[f] = $(f).value); b.order = Number(b.order) || 0;
-  try { await (editId ? api('/api/team/' + editId, 'PUT', b) : api('/api/team', 'POST', b)); resetForm(); load(); say('تم الحفظ'); }
-  catch (e) { say(e.message); }
+// الفريق
+function pv() { $('pvBox').innerHTML = safe(photo) ? `<img class="av" src="${esc(photo)}" alt="">` : '<div class="av">؟</div>'; }
+$('file').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { toast('جارٍ الرفع…'); photo = (await api('/api/upload', 'POST', { image: await shrink(f) })).url; pv(); toast('تم رفع الصورة'); } catch (x) { toast(x.message); } e.target.value = ''; };
+async function loadTeam() { team = await api('/api/team'); renderTeam(); renderStats(); }
+function renderTeam() {
+  $('list').innerHTML = team.map(m => `<div class="item"><div class="mrow">${safe(m.photo) ? `<img class="av" src="${esc(m.photo)}" alt="">` : `<div class="av">${esc(m.name.charAt(0))}</div>`}
+    <div><b>${esc(m.name)}</b><div class="mute">${esc(m.role)}</div></div></div>
+    <div><button class="sm" onclick="editM('${m._id}')">تعديل</button> <button class="sm red" onclick="delM('${m._id}')">حذف</button></div></div>`).join('') || '<p class="mute">لا يوجد أعضاء بعد.</p>';
 }
-function edit(id) { const m = team.find(x => x._id === id); editId = id; fields.forEach(f => $(f).value = m[f] ?? ''); $('ft').textContent = 'تعديل عضو'; scrollTo(0, 0); }
-function resetForm() { editId = null; fields.forEach(f => $(f).value = ''); $('ft').textContent = 'إضافة عضو'; }
-async function del(id) { if (confirm('حذف هذا العضو؟')) { await api('/api/team/' + id, 'DELETE'); load(); } }
-if (token) init().catch(() => {});
+async function saveMember() {
+  const b = { name: $('name').value, role: $('role').value, bio: $('bio').value, photo, order: Number($('order').value) || 0 };
+  try { await (editId ? api('/api/team/' + editId, 'PUT', b) : api('/api/team', 'POST', b)); resetForm(); loadTeam(); toast('تم الحفظ'); } catch (e) { toast(e.message); }
+}
+function editM(id) { const m = team.find(x => x._id === id); editId = id; $('name').value = m.name; $('role').value = m.role; $('bio').value = m.bio || ''; $('order').value = m.order || 0; photo = m.photo || ''; pv(); $('ft').textContent = 'تعديل عضو'; scrollTo(0, 0); }
+function resetForm() { editId = null; ['name','role','bio'].forEach(f => $(f).value = ''); $('order').value = 0; photo = ''; pv(); $('ft').textContent = 'إضافة عضو'; }
+async function delM(id) { if (confirm('حذف هذا العضو؟')) { await api('/api/team/' + id, 'DELETE'); loadTeam(); } }
+// الطلبات
+async function loadApps() { apps = await api('/api/applications'); renderApps(); renderStats(); }
+function renderApps() {
+  const q = $('q').value.trim().toLowerCase(), st = $('st').value;
+  const l = apps.filter(a => (!st || a.status === st) && (!q || (a.name + a.jobTitle).toLowerCase().includes(q)));
+  $('apps').innerHTML = l.map(a => `<div class="item">
+    <a href="${esc(a.cardImage)}" target="_blank"><img class="th" src="${esc(a.cardImage)}" alt="بطاقة ${esc(a.name)}"></a>
+    <div><b>${esc(a.name)}</b> <span class="tag ${a.status}">${ST[a.status]}</span></div>
+    <div class="mute">${esc(a.jobTitle)}</div>
+    <div>${/^https?:\/\//i.test(a.projectsLink) ? `<a href="${esc(a.projectsLink)}" target="_blank" rel="noopener noreferrer">رابط المشاريع ↗</a>` : ''}</div>
+    <div class="mute" style="font-size:12px">${new Date(a.createdAt).toLocaleString('ar-EG')}</div>
+    <div class="mrow"><select onchange="setSt('${a._id}',this.value)">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${k === a.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <button class="sm red" onclick="delA('${a._id}')">حذف</button></div></div>`).join('') || '<p class="mute">لا توجد طلبات مطابقة.</p>';
+}
+async function setSt(id, status) { try { await api('/api/applications/' + id, 'PUT', { status }); loadApps(); toast('تم التحديث'); } catch (e) { toast(e.message); } }
+async function delA(id) { if (confirm('حذف الطلب نهائيًا؟')) { await api('/api/applications/' + id, 'DELETE'); loadApps(); } }
+function exportCsv() {
+  const q = s => '"' + String(s).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"';
+  const rows = [['الاسم','المسمى','رابط المشاريع','الحالة','التاريخ'], ...apps.map(a => [a.name, a.jobTitle, a.projectsLink, ST[a.status], a.createdAt])];
+  const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+  Object.assign(document.createElement('a'), { href: url, download: 'applications.csv' }).click();
+}
+async function saveSettings() { try { await api('/api/settings', 'PUT', { jobsOpen: $('jobsOpen').value }); toast('تم حفظ الإعدادات'); } catch (e) { toast(e.message); } }
+pv(); if (token) init().catch(() => {});
+$('pw').addEventListener('keydown', e => e.key === 'Enter' && login());
 </script></body></html>
