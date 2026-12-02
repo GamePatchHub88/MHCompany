@@ -1,37 +1,39 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#16181d">
+<meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>لوحة الإدارة | MH Company</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&display=swap"></noscript>
 <style>
 :root{--ink:#16181d;--red:#ee2024;--soft:#f5f6f8;--line:#e6e8ec;--mute:#5d636d}
-*{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:var(--soft);color:var(--ink)}
+*{box-sizing:border-box;margin:0}img{max-width:100%}html{-webkit-text-size-adjust:100%}body{overflow-x:clip;font-family:Cairo,Tahoma,sans-serif;background:var(--soft);color:var(--ink)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 18px;background:var(--ink);color:#fff;font-weight:700}
-button.red{background:var(--red)}button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}button.sm{padding:5px 12px;font-size:14px}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:0;border-radius:10px;padding:9px 18px;background:var(--ink);color:#fff;font-weight:700}
+button:disabled{opacity:.6;cursor:wait}button.red{background:var(--red)}button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}button.sm{padding:5px 12px;font-size:14px}
 input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 label{font-weight:700;font-size:14px;display:grid;gap:5px;margin-bottom:12px}
-#login{max-width:380px;margin:12vh auto;background:#fff;padding:30px;border-radius:20px;border-top:5px solid var(--red)}
+#login{max-width:380px;width:calc(100% - 32px);margin:12vh auto;background:#fff;padding:30px;border-radius:20px;border-top:5px solid var(--red)}
 .top{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:10px;flex-wrap:wrap}
 .top img{height:40px}.tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{background:transparent;color:#c8ccd3}.tabs button.on{background:var(--red);color:#fff}
-.w{max-width:1000px;margin:22px auto;padding:0 16px}
+.w{max-width:1000px;margin:22px auto;padding:0 16px max(16px,env(safe-area-inset-bottom,0px))}
 .box{background:#fff;border-radius:18px;padding:22px;margin-bottom:18px;border:1px solid var(--line)}
 h2{font-size:20px;margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .stat{background:#fff;border-radius:18px;padding:20px;border:1px solid var(--line)}.stat b{font-size:34px;display:block;color:var(--red)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
 .item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px}
 .item .th{width:100%;height:150px;object-fit:cover;border-radius:10px;background:var(--soft)}
 .av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px}
 .mrow{display:flex;gap:12px;align-items:center}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar input,.bar select{width:auto;flex:1;min-width:140px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar input,.bar select{width:auto;flex:1 1 140px;min-width:0}
 .tag{font-size:12px;padding:2px 10px;border-radius:99px;font-weight:700}
 .new{background:#fff1c2}.accepted{background:#c9f1d6}.rejected{background:#ffd3d4}
-.pv{display:flex;gap:12px;align-items:center}.pv img{width:80px;height:80px;border-radius:50%;object-fit:cover}
-#toast{position:fixed;bottom:20px;inset-inline-start:20px;background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:9}
+.pv{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pv img{width:80px;height:80px;border-radius:50%;object-fit:cover}
+#toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));inset-inline:20px auto;max-width:calc(100% - 40px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:9}
 .mute{color:var(--mute)}a{color:var(--red);font-weight:600}
 .chk{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
 .chk i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
@@ -39,16 +41,16 @@ h2{font-size:20px;margin-bottom:14px}
 .chk small{display:block;color:var(--mute);font-weight:400}.chk b.v{direction:ltr;white-space:nowrap}
 .meter{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}.meter span{display:block;height:100%;background:#1f9d55;border-radius:99px}
 .meter.warn span{background:#e8a317}.meter.bad span{background:var(--red)}
-.big{font-size:44px;font-weight:800}.rs{background:#fff4f4;border:1px solid #ffd3d4;border-radius:12px;padding:14px 18px;margin-top:14px}
+.big{font-size:clamp(30px,9vw,44px);font-weight:800}.rs{background:#fff4f4;border:1px solid #ffd3d4;border-radius:12px;padding:14px 18px;margin-top:14px}
 .rs.good{background:#effaf3;border-color:#c9f1d6}.rs ul{margin:6px 0 0;padding-inline-start:20px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;text-align:start;border-bottom:1px solid var(--line)}
 .tw{overflow-x:auto}
-@media(max-width:600px){.top{padding:10px 12px}.tabs button{padding:7px 12px;font-size:14px}.chk{grid-template-columns:28px 1fr}.chk b.v{grid-column:2}}
+@media(max-width:600px){.top{padding:10px 12px}.top img{height:34px}.tabs button{padding:8px 12px;font-size:14px}.box{padding:16px}.chk{grid-template-columns:28px 1fr}.chk b.v{grid-column:2;white-space:normal}.stat b{font-size:28px}}
 </style></head>
 <body>
 <div id="login"><h2>تسجيل الدخول</h2>
   <label>كلمة مرور الإدارة<input id="pw" type="password" autocomplete="current-password"></label>
-  <button class="red" onclick="login()">دخول</button></div>
+  <button class="red" id="loginBtn" onclick="login()">دخول</button></div>
 
 <div id="app" hidden>
   <div class="top"><img src="/logo-light.svg" alt="MH Company">
@@ -88,31 +90,41 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;t
 
     <section id="t-set" hidden><div class="box"><h2>الإعدادات</h2>
       <label>التقديم على الوظائف<select id="jobsOpen"><option value="true">مفتوح</option><option value="false">مغلق</option></select></label>
-      <button class="red" onclick="saveSettings()">حفظ</button></div></section>
+      <button class="red" onclick="saveSettings()">حفظ</button>
+      <p class="mute" style="font-size:13px;margin-top:10px">قد يستغرق ظهور التغييرات للزوار حتى دقيقة بسبب التخزين المؤقت للسرعة.</p></div></section>
   </div>
 </div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe = u => /^(https?:\/\/|\/api\/img\/)/i.test(u) ? u : '';
 const ST = { new: 'جديد', accepted: 'مقبول', rejected: 'مرفوض' };
-let token = localStorage.getItem('t'), editId = null, team = [], apps = [], photo = '';
-const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2500); };
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
+let token = store.get('t'), editId = null, team = [], apps = [], photo = '';
+let toastT; const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = 'none', 2800); };
 const api = async (url, method = 'GET', body) => {
-  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body && JSON.stringify(body) });
-  const d = await r.json();
-  if (!r.ok) { if (r.status === 401 && url !== '/api/login') logout(); throw new Error(d.error || 'خطأ'); }
+  let r;
+  try { r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body && JSON.stringify(body) }); }
+  catch { throw new Error('تعذّر الاتصال بالخادم، تحقق من الإنترنت'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { if (r.status === 401 && url !== '/api/login') logout(); throw new Error(d.error || (r.status >= 500 ? 'الخادم لا يستجيب الآن، حاول بعد قليل' : 'خطأ')); }
   return d;
 };
-async function login() { try { token = (await api('/api/login', 'POST', { password: $('pw').value })).token; localStorage.setItem('t', token); init(); } catch (e) { toast(e.message); } }
-function logout() { localStorage.removeItem('t'); location.reload(); }
+// الطلبات العامة المخزّنة مؤقتًا: نضيف معاملًا فريدًا لنرى آخر تعديل فورًا
+const fresh = u => u + '?_=' + Date.now();
+async function login() {
+  const b = $('loginBtn'); b.disabled = true;
+  try { token = (await api('/api/login', 'POST', { password: $('pw').value })).token; store.set('t', token); await init(); } catch (e) { toast(e.message); }
+  b.disabled = false;
+}
+function logout() { store.del('t'); location.reload(); }
 function shrink(file, max = 600) {
   return new Promise((ok, no) => {
     const img = new Image(), u = URL.createObjectURL(file);
     img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .85)); };
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .85)); };
     img.onerror = () => no(new Error('تعذّر قراءة الصورة')); img.src = u;
   });
 }
@@ -123,7 +135,7 @@ $('tabs').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (
 
 async function init() {
   $('login').hidden = true; $('app').hidden = false;
-  const s = await api('/api/settings'); $('jobsOpen').value = s.jobsOpen === 'false' ? 'false' : 'true';
+  const s = await api(fresh('/api/settings')); $('jobsOpen').value = s.jobsOpen === 'false' ? 'false' : 'true';
   await Promise.all([loadTeam(), loadApps()]);
 }
 function renderStats() {
@@ -137,26 +149,27 @@ function renderStats() {
 function pv() { $('pvBox').innerHTML = safe(photo) ? `<img class="av" src="${esc(photo)}" alt="">` : '<div class="av">؟</div>'; }
 $('file').onchange = async e => { const f = e.target.files[0]; if (!f) return;
   try { toast('جارٍ الرفع…'); photo = (await api('/api/upload', 'POST', { image: await shrink(f) })).url; pv(); toast('تم رفع الصورة'); } catch (x) { toast(x.message); } e.target.value = ''; };
-async function loadTeam() { team = await api('/api/team'); renderTeam(); renderStats(); }
+async function loadTeam() { team = await api(fresh('/api/team')); renderTeam(); renderStats(); }
 function renderTeam() {
-  $('list').innerHTML = team.map(m => `<div class="item"><div class="mrow">${safe(m.photo) ? `<img class="av" src="${esc(m.photo)}" alt="">` : `<div class="av">${esc(m.name.charAt(0))}</div>`}
+  $('list').innerHTML = team.map(m => `<div class="item"><div class="mrow">${safe(m.photo) ? `<img class="av" src="${esc(m.photo)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : `<div class="av">${esc(m.name.charAt(0))}</div>`}
     <div><b>${esc(m.name)}</b><div class="mute">${esc(m.role)}</div></div></div>
     <div><button class="sm" onclick="editM('${m._id}')">تعديل</button> <button class="sm red" onclick="delM('${m._id}')">حذف</button></div></div>`).join('') || '<p class="mute">لا يوجد أعضاء بعد.</p>';
 }
 async function saveMember() {
-  const b = { name: $('name').value, role: $('role').value, bio: $('bio').value, photo, order: Number($('order').value) || 0 };
+  const b = { name: $('name').value.trim(), role: $('role').value.trim(), bio: $('bio').value.trim(), photo, order: Number($('order').value) || 0 };
+  if (!b.name || !b.role) return toast('الاسم والمسمى الوظيفي مطلوبان');
   try { await (editId ? api('/api/team/' + editId, 'PUT', b) : api('/api/team', 'POST', b)); resetForm(); loadTeam(); toast('تم الحفظ'); } catch (e) { toast(e.message); }
 }
 function editM(id) { const m = team.find(x => x._id === id); editId = id; $('name').value = m.name; $('role').value = m.role; $('bio').value = m.bio || ''; $('order').value = m.order || 0; photo = m.photo || ''; pv(); $('ft').textContent = 'تعديل عضو'; scrollTo(0, 0); }
 function resetForm() { editId = null; ['name','role','bio'].forEach(f => $(f).value = ''); $('order').value = 0; photo = ''; pv(); $('ft').textContent = 'إضافة عضو'; }
-async function delM(id) { if (confirm('حذف هذا العضو؟')) { await api('/api/team/' + id, 'DELETE'); loadTeam(); } }
+async function delM(id) { if (!confirm('حذف هذا العضو؟')) return; try { await api('/api/team/' + id, 'DELETE'); loadTeam(); toast('تم الحذف'); } catch (e) { toast(e.message); } }
 // الطلبات
 async function loadApps() { apps = await api('/api/applications'); renderApps(); renderStats(); }
 function renderApps() {
   const q = $('q').value.trim().toLowerCase(), st = $('st').value;
   const l = apps.filter(a => (!st || a.status === st) && (!q || (a.name + a.jobTitle).toLowerCase().includes(q)));
   $('apps').innerHTML = l.map(a => `<div class="item">
-    <a href="${esc(a.cardImage)}" target="_blank"><img class="th" src="${esc(a.cardImage)}" alt="بطاقة ${esc(a.name)}"></a>
+    <a href="${esc(a.cardImage)}" target="_blank" rel="noopener"><img class="th" src="${esc(a.cardImage)}" alt="بطاقة ${esc(a.name)}" loading="lazy" decoding="async"></a>
     <div><b>${esc(a.name)}</b> <span class="tag ${a.status}">${ST[a.status]}</span></div>
     <div class="mute">${esc(a.jobTitle)}</div>
     <div>${/^https?:\/\//i.test(a.projectsLink) ? `<a href="${esc(a.projectsLink)}" target="_blank" rel="noopener noreferrer">رابط المشاريع ↗</a>` : ''}</div>
@@ -165,7 +178,7 @@ function renderApps() {
     <button class="sm red" onclick="delA('${a._id}')">حذف</button></div></div>`).join('') || '<p class="mute">لا توجد طلبات مطابقة.</p>';
 }
 async function setSt(id, status) { try { await api('/api/applications/' + id, 'PUT', { status }); loadApps(); toast('تم التحديث'); } catch (e) { toast(e.message); } }
-async function delA(id) { if (confirm('حذف الطلب نهائيًا؟')) { await api('/api/applications/' + id, 'DELETE'); loadApps(); } }
+async function delA(id) { if (!confirm('حذف الطلب نهائيًا؟')) return; try { await api('/api/applications/' + id, 'DELETE'); loadApps(); toast('تم الحذف'); } catch (e) { toast(e.message); } }
 function exportCsv() {
   const q = s => '"' + String(s).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"';
   const rows = [['الاسم','المسمى','رابط المشاريع','الحالة','التاريخ'], ...apps.map(a => [a.name, a.jobTitle, a.projectsLink, ST[a.status], a.createdAt])];
@@ -236,6 +249,6 @@ async function loadStorage() {
   } catch (e) { box.innerHTML = `<p style="color:#ee2024">${esc(e.message)}</p>`; }
 }
 async function cleanup() { if (!confirm('حذف الصور غير المستخدمة نهائيًا؟')) return; try { const r = await api('/api/admin/cleanup', 'POST'); toast(`تم حذف ${r.deleted} صورة (${fmtB(r.bytes)})`); loadStorage(); } catch (e) { toast(e.message); } }
-pv(); if (token) init().catch(() => {});
+pv(); if (token) init().catch(e => toast(e.message));
 $('pw').addEventListener('keydown', e => e.key === 'Enter' && login());
 </script></body></html>
