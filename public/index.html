@@ -4,101 +4,175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MH Company | خدمات برمجية</title>
-<meta name="description" content="شركة MH Company للخدمات البرمجية منذ 2026">
+<meta name="description" content="MH Company شركة خدمات برمجية منذ 2026: مواقع وتطبيقات وأنظمة مخصصة.">
+<meta name="theme-color" content="#16181d">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#222;--red:#ee2024;--bg:#fff;--soft:#f3f4f6;--mute:#5b6068}
+:root{--ink:#16181d;--ink2:#22252c;--red:#ee2024;--bg:#fff;--soft:#f5f6f8;--line:#e6e8ec;--mute:#5d636d}
 *{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{font-family:Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.8}
-a{color:inherit}
+a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.wrap{max-width:1080px;margin:auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
-.logo{font-weight:900;font-size:22px;letter-spacing:.5px;direction:ltr}
-.logo b{color:var(--red)}
-.logo img{height:44px;display:block}
-.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:10px 26px;border-radius:99px;font-weight:600;border:0;cursor:pointer}
-.btn.red{background:var(--red)}
-.hero{background:var(--ink);color:#fff;clip-path:polygon(0 0,100% 0,100% 88%,0 100%);padding:90px 0 130px}
-.hero h1{font-size:clamp(34px,7vw,68px);font-weight:900;line-height:1.25;max-width:760px}
-.hero h1 span{color:var(--red)}
-.hero p{max-width:560px;margin:20px 0 32px;color:#d4d6da;font-size:19px}
-.hero .btn+.btn{margin-inline-start:10px;background:transparent;border:2px solid #fff}
-section{padding:70px 0}
-h2{font-size:32px;font-weight:900;margin-bottom:8px}
-.sub{color:var(--mute);margin-bottom:34px}
-.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-.services div{background:var(--soft);padding:24px;border-inline-start:5px solid var(--red)}
-.services h3{font-size:19px}
-.services p{color:var(--mute);font-size:15px}
-.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
-.card{border:2px solid var(--ink);padding:22px;text-align:center;background:#fff}
-.card .ph{width:104px;height:104px;border-radius:50%;margin:0 auto 12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:900;overflow:hidden}
-.card .ph img{width:100%;height:100%;object-fit:cover}
-.card h3{font-size:19px}
-.card .role{color:var(--red);font-weight:600}
-.card p{color:var(--mute);font-size:14px;margin-top:6px}
-.join{background:var(--red);color:#fff;text-align:center}
-.join .btn{background:#fff;color:var(--ink);margin-top:14px}
-footer{background:var(--ink);color:#c9ccd1;padding:30px 0;text-align:center;font-size:15px}
-footer a{color:#fff}
+.wrap{max-width:1140px;margin:auto;padding:0 22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;border-radius:12px;font-weight:700;border:2px solid transparent;cursor:pointer;font:inherit;font-weight:700;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:#d11a1d}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.ghost{border-color:rgba(255,255,255,.35);color:#fff}
+.btn.white{background:#fff;color:var(--ink)}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.nav .logo img{height:50px;display:block}
+.links{display:flex;gap:6px}
+.links a{padding:8px 16px;border-radius:10px;font-weight:600;color:var(--mute);transition:.15s}
+.links a:hover{background:var(--soft);color:var(--ink)}
+.burger{display:none;background:none;border:0;width:44px;height:44px;cursor:pointer}
+.burger span,.burger span::before,.burger span::after{display:block;width:24px;height:3px;background:var(--ink);border-radius:2px;position:relative;margin:auto;content:""}
+.burger span::before{position:absolute;top:-8px}.burger span::after{position:absolute;top:8px}
+@media(max-width:860px){
+ .burger{display:block}
+ .nav>.btn{display:none}
+ .links{display:none;position:absolute;top:72px;inset-inline:0;background:#fff;flex-direction:column;padding:14px 22px 20px;border-bottom:1px solid var(--line)}
+ .links.open{display:flex}
+}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;position:relative;overflow:hidden;padding:96px 0 110px}
+.hero::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(238,32,36,.45),transparent 65%);inset-block-start:-220px;inset-inline-start:-160px}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(34px,6vw,64px);font-weight:900;line-height:1.25}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero p{max-width:540px;margin:20px 0 32px;color:#c8ccd3;font-size:19px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.code{background:#0d0f13;border:1px solid #2c3039;border-radius:16px;padding:20px;direction:ltr;font-family:Consolas,monospace;font-size:14px;color:#9aa3b2;line-height:1.9;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.code i{color:var(--red);font-style:normal}.code b{color:#fff;font-weight:400}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots s{width:11px;height:11px;border-radius:50%;background:#3a3f4a}.dots s:first-child{background:var(--red)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.code{display:none}.hero{padding:64px 0 76px}}
+
+section{padding:84px 0}
+.head{margin-bottom:40px}
+h2{font-size:clamp(26px,4vw,38px);font-weight:900}
+.sub{color:var(--mute);max-width:560px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.svc{background:var(--soft);border-radius:20px;padding:28px;border:1px solid var(--line);transition:.2s}
+.svc:hover{background:#fff;box-shadow:0 18px 40px rgba(22,24,29,.08);transform:translateY(-4px)}
+.svc svg{width:46px;height:46px;padding:11px;border-radius:14px;background:var(--ink);color:#fff;margin-bottom:16px}
+.svc h3{font-size:20px}.svc p{color:var(--mute);font-size:15px}
+
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center;transition:.2s;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:var(--red)}
+.card:hover{box-shadow:0 18px 40px rgba(22,24,29,.1);transform:translateY(-4px)}
+.ph{width:110px;height:110px;border-radius:50%;margin:6px auto 14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:40px;font-weight:900;overflow:hidden;border:4px solid var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:19px}.role{color:var(--red);font-weight:700;font-size:15px}
+.card p{color:var(--mute);font-size:14px;margin-top:8px}
 .empty{color:var(--mute)}
+
+.join .box{background:var(--ink);color:#fff;border-radius:28px;padding:56px 40px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;position:relative;overflow:hidden}
+.join .box::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(238,32,36,.5),transparent 65%);inset-inline-end:-90px;top:-120px}
+.join .box>*{position:relative;z-index:1}
+.join p{color:#c8ccd3}
+
+.contact{background:var(--soft)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.c{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;display:block;transition:.2s}
+.c:hover{border-color:var(--red);transform:translateY(-3px)}
+.c small{color:var(--mute);display:block}.c strong{font-size:18px;direction:ltr;display:inline-block}
+
+/* footer */
+footer{background:var(--ink);color:#aab0ba;padding-top:64px}
+.fgrid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:36px;padding-bottom:44px}
+footer img{height:64px;margin-bottom:14px}
+footer h4{color:#fff;font-size:17px;margin-bottom:12px}
+footer ul{list-style:none;padding:0}footer li{margin-bottom:6px}
+footer a:hover{color:#fff}
+.fbar{border-top:1px solid #2c3039;padding:20px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.fgrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="wrap"><header>
-  <div class="logo"><img src="logo.png" alt="MH Company" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'MH <b>COMPANY</b>'}))"></div>
-  <a class="btn" id="waTop" href="#contact">تواصل معنا</a>
-</header></div>
 
+<header><div class="wrap nav">
+  <a class="logo" href="#top" aria-label="MH Company"><img src="/logo.svg" alt="MH Company"></a>
+  <button class="burger" id="burger" aria-label="القائمة" aria-expanded="false"><span></span></button>
+  <nav class="links" id="links">
+    <a href="#services">خدماتنا</a><a href="#team">الفريق</a><a href="#careers">الوظائف</a><a href="#contact">تواصل</a>
+  </nav>
+  <a class="btn red" href="https://wa.me/201110742678" target="_blank" rel="noopener">ابدأ مشروعك</a>
+</div></header>
+
+<main id="top">
 <div class="hero"><div class="wrap">
-  <h1>نبني لك البرمجيات التي <span>تُشغّل عملك</span></h1>
-  <p>MH Company شركة خدمات برمجية منذ 2026. مواقع، تطبيقات، وأنظمة مخصصة تُسلَّم في موعدها.</p>
-  <a class="btn red" id="waHero" href="#contact">ابدأ مشروعك</a><a class="btn" href="#team">تعرّف على الفريق</a>
+  <div>
+    <h1>نحوّل فكرتك إلى <em>برنامج</em> يعمل</h1>
+    <p>MH Company شركة خدمات برمجية منذ 2026. نبني مواقع وتطبيقات وأنظمة مخصصة وتُسلَّم في موعدها.</p>
+    <div class="cta"><a class="btn red" href="https://wa.me/201110742678" target="_blank" rel="noopener">تواصل على واتساب</a><a class="btn ghost" href="#team">تعرّف على الفريق</a></div>
+  </div>
+  <div class="code" aria-hidden="true"><div class="dots"><s></s><s></s><s></s></div>
+    <i>const</i> <b>company</b> = {<br>&nbsp;&nbsp;name: <b>"MH Company"</b>,<br>&nbsp;&nbsp;since: <b>2026</b>,<br>&nbsp;&nbsp;services: [<b>"web"</b>, <b>"apps"</b>, <b>"apis"</b>],<br>&nbsp;&nbsp;status: <i>"ready to build"</i><br>};</div>
 </div></div>
 
-<section><div class="wrap">
-  <h2>خدماتنا</h2><p class="sub">ما نقدمه لعملائنا</p>
+<section id="services"><div class="wrap">
+  <div class="head"><h2>خدماتنا</h2><p class="sub">كل ما يحتاجه نشاطك ليعمل على الإنترنت.</p></div>
   <div class="services">
-    <div><h3>تطوير المواقع</h3><p>مواقع سريعة ومتجاوبة مع لوحة تحكم لإدارة المحتوى.</p></div>
-    <div><h3>تطبيقات الويب والموبايل</h3><p>تطبيقات مخصصة لاحتياجات نشاطك.</p></div>
-    <div><h3>الأنظمة والـ APIs</h3><p>أنظمة خلفية وربط بين الخدمات وقواعد البيانات.</p></div>
+    <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><h3>تطوير المواقع</h3><p>مواقع سريعة ومتجاوبة مع لوحة تحكم لإدارة المحتوى.</p></div>
+    <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><h3>تطبيقات الويب والموبايل</h3><p>تطبيقات مخصصة لاحتياجات نشاطك.</p></div>
+    <div class="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><h3>الأنظمة وقواعد البيانات</h3><p>أنظمة خلفية وAPIs وربط بين الخدمات.</p></div>
   </div>
 </div></section>
 
 <section id="team" style="background:var(--soft)"><div class="wrap">
-  <h2>فريق العمل</h2><p class="sub">الأشخاص الذين يعملون على مشاريعك</p>
-  <div class="team" id="team"><p class="empty">جارٍ التحميل…</p></div>
+  <div class="head"><h2>فريق العمل</h2><p class="sub">الأشخاص الذين يعملون على مشاريعك.</p></div>
+  <div class="team" id="teamBox"><p class="empty">جارٍ التحميل…</p></div>
 </div></section>
 
-<section class="join"><div class="wrap">
-  <h2>انضم إلى الشركة</h2><p>هل تريد العمل معنا؟ قدّم طلبك الآن.</p>
-  <a class="btn" id="jobLink" href="#" target="_blank" rel="noopener">تقديم طلب عمل</a>
-</div></section>
+<section class="join" id="careers"><div class="wrap"><div class="box">
+  <div><h2>انضم إلى الشركة</h2><p>هل تريد العمل معنا؟ قدّم طلبك الآن.</p></div>
+  <a class="btn white" id="jobLink" href="#" target="_blank" rel="noopener">تقديم طلب عمل</a>
+</div></div></section>
 
-<section id="contact"><div class="wrap" style="text-align:center">
-  <h2>تواصل معنا</h2><p class="sub">نرد عليك على واتساب</p>
-  <a class="btn red" id="wa" href="https://wa.me/201110742678" target="_blank" rel="noopener">واتساب: 01110742678</a>
+<section class="contact" id="contact"><div class="wrap">
+  <div class="head"><h2>تواصل معنا</h2><p class="sub">نرد عليك في أقرب وقت.</p></div>
+  <div class="cgrid">
+    <a class="c" href="https://wa.me/201110742678" target="_blank" rel="noopener"><small>واتساب</small><strong>01110742678</strong></a>
+    <a class="c" href="https://mohamedahmedhelmi.vercel.app/" target="_blank" rel="noopener"><small>معرض أعمال المؤسس</small><strong>mohamedahmedhelmi.vercel.app</strong></a>
+  </div>
 </div></section>
+</main>
 
 <footer><div class="wrap">
-  © 2026 MH Company — المؤسس: محمد أحمد حلمي أبورة |
-  <a href="https://mohamedahmedhelmi.vercel.app/" target="_blank" rel="noopener">معرض أعمال المؤسس</a>
+  <div class="fgrid">
+    <div><img src="/logo-light.svg" alt="MH Company"><p>شركة خدمات برمجية تأسست عام 2026. نبني مواقع وتطبيقات وأنظمة مخصصة.</p></div>
+    <div><h4>الصفحة</h4><ul><li><a href="#services">خدماتنا</a></li><li><a href="#team">الفريق</a></li><li><a href="#careers">الوظائف</a></li><li><a href="#contact">تواصل</a></li></ul></div>
+    <div><h4>الخدمات</h4><ul><li>تطوير المواقع</li><li>تطبيقات الويب والموبايل</li><li>الأنظمة وقواعد البيانات</li></ul></div>
+    <div><h4>تواصل</h4><ul><li><a href="https://wa.me/201110742678" target="_blank" rel="noopener">واتساب: 01110742678</a></li><li><a href="https://mohamedahmedhelmi.vercel.app/" target="_blank" rel="noopener">المؤسس: محمد أحمد حلمي أبورة</a></li></ul></div>
+  </div>
+  <div class="fbar"><span>© 2026 MH Company. جميع الحقوق محفوظة.</span><a href="#top">العودة للأعلى ↑</a></div>
 </div></footer>
 
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https?:\/\//i.test(u) ? u : '';
+const burger = document.getElementById('burger'), links = document.getElementById('links');
+burger.onclick = () => burger.setAttribute('aria-expanded', links.classList.toggle('open'));
+links.onclick = e => { if (e.target.tagName === 'A') { links.classList.remove('open'); burger.setAttribute('aria-expanded', false); } };
 (async () => {
-  const wa = 'https://wa.me/201110742678';
-  ['waTop','waHero'].forEach(id => document.getElementById(id).href = '#contact');
   try {
     const s = await (await fetch('/api/settings')).json();
     const j = document.getElementById('jobLink');
     if (safeUrl(s.jobLink)) j.href = s.jobLink; else j.style.display = 'none';
   } catch {}
-  const box = document.getElementById('team');
+  const box = document.getElementById('teamBox');
   try {
     const t = await (await fetch('/api/team')).json();
     box.innerHTML = t.length ? t.map(m => `
