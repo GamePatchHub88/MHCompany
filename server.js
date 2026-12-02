@@ -29,14 +29,30 @@ const Application = mongoose.model('Application', new mongoose.Schema({
 }, { timestamps: true }));
 
 const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+  });
+  next();
+});
 app.use(express.json({ limit: '4mb' }));
 
 let conn;
 app.use('/api', async (req, res, next) => {
-  try { conn = conn || mongoose.connect(MONGODB_URI); await conn; next(); }
+  try { const t0 = Date.now(); conn = conn || mongoose.connect(MONGODB_URI); await conn; res.locals.connectMs = Date.now() - t0; next(); }
   catch (e) { conn = null; res.status(500).json({ error: 'فشل الاتصال بقاعدة البيانات' }); }
 });
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '1d',
+  setHeaders: (res, f) => { if (f.endsWith('.html')) res.set('Cache-Control', 'no-cache'); }
+}));
 
 const auth = (req, res, next) => {
   try { jwt.verify((req.headers.authorization || '').replace('Bearer ', ''), JWT_SECRET); next(); }
@@ -62,8 +78,14 @@ app.get('/api/img/:id', async (req, res) => {
   } catch { res.sendStatus(404); }
 });
 
+const tries = new Map();
+const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && require('crypto').timingSafeEqual(x, y); };
 app.post('/api/login', (req, res) => {
-  if (req.body.password !== ADMIN_PASSWORD) return res.status(401).json({ error: 'كلمة المرور خاطئة' });
+  const ip = req.ip, now = Date.now(), t = tries.get(ip) || { n: 0, at: now };
+  if (now - t.at > 15 * 60e3) { t.n = 0; t.at = now; }
+  if (t.n >= 6) return res.status(429).json({ error: 'محاولات كثيرة، حاول بعد 15 دقيقة' });
+  if (!same(req.body.password || '', ADMIN_PASSWORD)) { t.n++; tries.set(ip, t); return res.status(401).json({ error: 'كلمة المرور خاطئة' }); }
+  tries.delete(ip);
   res.json({ token: jwt.sign({ admin: true }, JWT_SECRET, { expiresIn: '7d' }) });
 });
 
@@ -124,7 +146,49 @@ app.put('/api/applications/:id', auth, async (req, res) => {
 });
 app.delete('/api/applications/:id', auth, async (req, res) => { await Application.findByIdAndDelete(req.params.id); res.json({ ok: true }); });
 
+let served = false;
+app.get('/api/health', async (req, res) => {
+  const cold = !served; served = true;
+  const t = Date.now();
+  try { await mongoose.connection.db.admin().ping(); } catch { return res.status(503).json({ ok: false }); }
+  res.set('Cache-Control', 'no-store').json({ ok: true, dbMs: Date.now() - t, connectMs: res.locals.connectMs || 0, cold, region: process.env.VERCEL_REGION || null });
+});
+
+const imgId = u => (/\/api\/img\/([a-f0-9]{24})/.exec(u || '') || [])[1];
+async function orphans() {
+  const used = new Set();
+  (await Member.find({}, 'photo').lean()).forEach(m => used.add(imgId(m.photo)));
+  (await Application.find({}, 'cardImage').lean()).forEach(a => used.add(imgId(a.cardImage)));
+  const all = await Img.aggregate([{ $project: { size: { $bsonSize: '$$ROOT' }, createdAt: 1 } }]);
+  return all.filter(i => !used.has(String(i._id)) && Date.now() - new Date(i.createdAt) > 3600e3);
+}
+app.get('/api/admin/storage', auth, async (_, res) => {
+  try {
+    const cols = [];
+    for (const [name, M] of [['الصور', Img], ['طلبات التقديم', Application], ['أعضاء الفريق', Member], ['الإعدادات', Setting]]) {
+      const r = (await M.aggregate([{ $group: { _id: null, bytes: { $sum: { $bsonSize: '$$ROOT' } }, docs: { $sum: 1 }, max: { $max: { $bsonSize: '$$ROOT' } } } }]))[0] || { bytes: 0, docs: 0, max: 0 };
+      cols.push({ name, docs: r.docs, bytes: r.bytes, max: r.max });
+    }
+    let db = null;
+    try { const s = await mongoose.connection.db.stats(); db = { dataSize: s.dataSize, storageSize: s.storageSize, indexSize: s.indexSize }; } catch {}
+    const o = await orphans();
+    res.json({ limitMB: Number(process.env.STORAGE_LIMIT_MB) || 512, cols, db, orphanCount: o.length, orphanBytes: o.reduce((a, i) => a + i.size, 0) });
+  } catch (e) { res.status(500).json({ error: 'تعذّر قراءة حجم التخزين: ' + e.message }); }
+});
+app.post('/api/admin/cleanup', auth, async (_, res) => {
+  const o = await orphans();
+  await Img.deleteMany({ _id: { $in: o.map(i => i._id) } });
+  res.json({ deleted: o.length, bytes: o.reduce((a, i) => a + i.size, 0) });
+});
+
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${req.protocol}://${req.get('host')}/sitemap.xml\n`));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${req.protocol}://${req.get('host')}/</loc></url></urlset>`));
+
 app.get('/admin', (_, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+
+app.use('/api', (_, res) => res.status(404).json({ error: 'غير موجود' }));
+app.use((_, res) => res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404</title><body style="font-family:Tahoma,sans-serif;background:#06070d;color:#fff;display:grid;place-items:center;min-height:100vh;text-align:center" dir="rtl"><div><h1 style="font-size:64px;margin:0;color:#ee2024">404</h1><p>الصفحة غير موجودة.</p><a style="color:#fff" href="/">العودة للرئيسية</a></div>'));
+app.use((err, req, res, next) => res.status(err.status || 500).json({ error: err.status === 413 ? 'حجم الطلب كبير' : 'خطأ في الخادم' }));
 
 if (!process.env.VERCEL) app.listen(PORT, () => console.log('http://localhost:' + PORT));
 module.exports = app;

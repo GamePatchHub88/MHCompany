@@ -33,6 +33,17 @@ h2{font-size:20px;margin-bottom:14px}
 .pv{display:flex;gap:12px;align-items:center}.pv img{width:80px;height:80px;border-radius:50%;object-fit:cover}
 #toast{position:fixed;bottom:20px;inset-inline-start:20px;background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:9}
 .mute{color:var(--mute)}a{color:var(--red);font-weight:600}
+.chk{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.chk .ok{background:#1f9d55}.chk .warn{background:#e8a317}.chk .bad{background:var(--red)}
+.chk small{display:block;color:var(--mute);font-weight:400}.chk b.v{direction:ltr;white-space:nowrap}
+.meter{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}.meter span{display:block;height:100%;background:#1f9d55;border-radius:99px}
+.meter.warn span{background:#e8a317}.meter.bad span{background:var(--red)}
+.big{font-size:44px;font-weight:800}.rs{background:#fff4f4;border:1px solid #ffd3d4;border-radius:12px;padding:14px 18px;margin-top:14px}
+.rs.good{background:#effaf3;border-color:#c9f1d6}.rs ul{margin:6px 0 0;padding-inline-start:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;text-align:start;border-bottom:1px solid var(--line)}
+.tw{overflow-x:auto}
+@media(max-width:600px){.top{padding:10px 12px}.tabs button{padding:7px 12px;font-size:14px}.chk{grid-template-columns:28px 1fr}.chk b.v{grid-column:2}}
 </style></head>
 <body>
 <div id="login"><h2>تسجيل الدخول</h2>
@@ -43,7 +54,7 @@ h2{font-size:20px;margin-bottom:14px}
   <div class="top"><img src="/logo-light.svg" alt="MH Company">
     <div class="tabs" id="tabs">
       <button data-t="dash" class="on">الرئيسية</button><button data-t="team">الفريق</button>
-      <button data-t="apps">الطلبات <span id="badge"></span></button><button data-t="set">الإعدادات</button>
+      <button data-t="apps">الطلبات <span id="badge"></span></button><button data-t="set">الإعدادات</button><button data-t="perf">الأداء والتخزين</button>
     </div>
     <span><a href="/" target="_blank" style="color:#fff">الموقع ↗</a> <button class="ghost sm" onclick="logout()">خروج</button></span>
   </div>
@@ -66,6 +77,14 @@ h2{font-size:20px;margin-bottom:14px}
         <select id="st" onchange="renderApps()"><option value="">كل الحالات</option><option value="new">جديد</option><option value="accepted">مقبول</option><option value="rejected">مرفوض</option></select>
         <button class="ghost" onclick="exportCsv()">تصدير CSV</button></div>
       <div class="grid" id="apps"></div></section>
+
+    <section id="t-perf" hidden>
+      <div class="box"><div class="mrow" style="justify-content:space-between;flex-wrap:wrap"><h2 style="margin:0">فحص سرعة الموقع</h2><button class="red" id="chkBtn" onclick="runCheck()">ابدأ الفحص</button></div>
+        <p class="mute" style="font-size:14px;margin:8px 0">يقيس زمن الخادم وقاعدة البيانات وتحميل الصفحة الرئيسية الفعلي من جهازك.</p>
+        <div id="score"></div><div id="checks"></div><div id="reasons"></div></div>
+      <div class="box"><div class="mrow" style="justify-content:space-between;flex-wrap:wrap"><h2 style="margin:0">مساحة تخزين قاعدة البيانات</h2><button class="ghost" onclick="loadStorage()">تحديث</button></div>
+        <div id="stBox"><p class="mute">جارٍ التحميل…</p></div></div>
+    </section>
 
     <section id="t-set" hidden><div class="box"><h2>الإعدادات</h2>
       <label>التقديم على الوظائف<select id="jobsOpen"><option value="true">مفتوح</option><option value="false">مغلق</option></select></label>
@@ -99,7 +118,8 @@ function shrink(file, max = 600) {
 }
 $('tabs').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (!t) return;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ['dash','team','apps','set'].forEach(x => $('t-' + x).hidden = x !== t); };
+  ['dash','team','apps','set','perf'].forEach(x => $('t-' + x).hidden = x !== t);
+  if (t === 'perf' && !$('stBox').dataset.l) loadStorage(); };
 
 async function init() {
   $('login').hidden = true; $('app').hidden = false;
@@ -153,6 +173,69 @@ function exportCsv() {
   Object.assign(document.createElement('a'), { href: url, download: 'applications.csv' }).click();
 }
 async function saveSettings() { try { await api('/api/settings', 'PUT', { jobsOpen: $('jobsOpen').value }); toast('تم حفظ الإعدادات'); } catch (e) { toast(e.message); } }
+const fmtB = b => b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : b >= 1024 ? (b / 1024).toFixed(1) + ' KB' : b + ' B';
+const lvl = (v, g, w) => v <= g ? 'ok' : v <= w ? 'warn' : 'bad';
+function auditPage() {
+  return new Promise(ok => {
+    const f = document.createElement('iframe'); f.style.cssText = 'position:absolute;width:1280px;height:800px;visibility:hidden;left:-9999px'; f.src = '/?audit=' + Date.now();
+    const done = () => { try { const w = f.contentWindow.performance; ok({ nav: w.getEntriesByType('navigation')[0], res: w.getEntriesByType('resource') }); } catch { ok(null); } f.remove(); };
+    f.onload = () => setTimeout(done, 1800); setTimeout(() => { if (f.isConnected) done(); }, 20000); document.body.appendChild(f);
+  });
+}
+async function runCheck() {
+  const btn = $('chkBtn'); btn.disabled = true; btn.textContent = 'جارٍ الفحص…'; ['score','checks','reasons'].forEach(i => $(i).innerHTML = '');
+  const rows = [], add = (name, value, level, tip) => rows.push({ name, value, level, tip });
+  try {
+    add('اتصال آمن HTTPS', location.protocol === 'https:' ? 'مفعّل' : 'غير مفعّل', location.protocol === 'https:' ? 'ok' : 'bad', 'فعّل HTTPS (يتوفر تلقائيًا على Vercel).');
+    const t0 = performance.now(); const h = await (await fetch('/api/health', { cache: 'no-store' })).json(); const rtt = performance.now() - t0;
+    add('زمن استجابة الخادم', Math.round(rtt) + ' ms', lvl(rtt, 600, 1500), h.cold ? 'هذا الطلب الأول بعد خمول الخادم (بدء بارد)، أعد الفحص للتأكد.' : 'الخادم بعيد جغرافيًا أو مشغول. قرّب منطقة الخادم من زوارك.');
+    add('سرعة قاعدة البيانات', h.dbMs + ' ms', lvl(h.dbMs, 150, 400), 'قاعدة البيانات بعيدة عن الخادم. اختر منطقة Atlas قريبة من منطقة Vercel' + (h.region ? ' (' + h.region + ')' : '') + '.');
+    add('الاتصال الأولي بالقاعدة', h.connectMs + ' ms', lvl(h.connectMs, 400, 1500), 'الاتصال الأول بطيء. تأكد من السماح للعناوين في Network Access واختيار منطقة قريبة.');
+    const r = await fetch('/', { cache: 'no-store' }); const html = await r.text(), enc = r.headers.get('content-encoding');
+    add('ضغط الصفحة', enc || 'بدون ضغط', enc ? 'ok' : 'warn', 'فعّل ضغط gzip أو brotli (Vercel يفعّله تلقائيًا في الغالب).');
+    add('حجم ملف الصفحة', fmtB(new Blob([html]).size), lvl(new Blob([html]).size, 150000, 400000), 'قلّل حجم HTML والأكواد المضمّنة.');
+    const a = await auditPage();
+    if (a) {
+      const n = a.nav, size = x => x.transferSize || x.encodedBodySize || 0;
+      const ttfb = n.responseStart - n.requestStart;
+      add('زمن أول بايت (TTFB)', Math.round(ttfb) + ' ms', lvl(ttfb, 600, 1500), 'استجابة الخادم الأولى بطيئة: بدء بارد أو بطء قاعدة البيانات.');
+      add('اكتمال بناء الصفحة', Math.round(n.domContentLoadedEventEnd) + ' ms', lvl(n.domContentLoadedEventEnd, 1800, 3500), 'هناك ملفات أو خطوط تؤخر ظهور الصفحة.');
+      add('اكتمال التحميل الكامل', Math.round(n.loadEventEnd) + ' ms', lvl(n.loadEventEnd, 3000, 6000), 'الصفحة تستغرق وقتًا طويلًا حتى تكتمل. راجع أكبر الملفات وأبطأها أدناه.');
+      const total = a.res.reduce((x, y) => x + size(y), 0);
+      add('الحجم الكلي المحمَّل', fmtB(total), lvl(total, 1500000, 3000000), 'حجم كبير. صغّر الصور وقلّل الملفات.');
+      add('عدد الطلبات', a.res.length + '', lvl(a.res.length, 30, 60), 'عدد كبير من الطلبات. اجمع الملفات وقلّل الخارجية.');
+      const big = [...a.res].sort((x, y) => size(y) - size(x))[0];
+      if (big) add('أكبر ملف', fmtB(size(big)) + ' — ' + decodeURIComponent(big.name.split('?')[0].split('/').pop() || big.name).slice(0, 40), lvl(size(big), 300000, 800000), 'ملف كبير يبطئ الصفحة. صغّر الصورة أو استبدلها بنسخة أخف.');
+      const slow = [...a.res].sort((x, y) => y.duration - x.duration)[0];
+      if (slow) add('أبطأ ملف', Math.round(slow.duration) + ' ms — ' + decodeURIComponent(slow.name.split('?')[0].split('/').pop() || slow.name).slice(0, 40), lvl(slow.duration, 800, 2000), 'هذا الملف يتأخر في الوصول. إن كان خارجيًا (خط أو خدمة) فقد يكون هو السبب.');
+      const tm = a.res.find(x => x.name.includes('/api/team'));
+      if (tm) add('تحميل قائمة الفريق', Math.round(tm.duration) + ' ms', lvl(tm.duration, 500, 1200), 'جلب الفريق بطيء. غالبًا بسبب القاعدة أو الخادم.');
+      const imgs = a.res.filter(x => x.name.includes('/api/img/')).sort((x, y) => size(y) - size(x))[0];
+      if (imgs) add('أكبر صورة مرفوعة', fmtB(size(imgs)), lvl(size(imgs), 150000, 400000), 'صورة عضو كبيرة. أعد رفعها بحجم أصغر.');
+    } else add('فحص تحميل الصفحة', 'تعذّر', 'warn', 'لم يتمكن المتصفح من قياس الصفحة الرئيسية.');
+  } catch (e) { add('الفحص', 'فشل', 'bad', e.message); }
+  const ico = { ok: '✓', warn: '!', bad: '✕' };
+  $('checks').innerHTML = rows.map(r => `<div class="chk"><i class="${r.level}">${ico[r.level]}</i><div><b>${esc(r.name)}</b>${r.level !== 'ok' ? `<small>${esc(r.tip)}</small>` : ''}</div><b class="v">${esc(r.value)}</b></div>`).join('');
+  const okN = rows.filter(r => r.level === 'ok').length, pct = Math.round(okN / rows.length * 100), bad = rows.filter(r => r.level !== 'ok');
+  $('score').innerHTML = `<div class="big" style="color:${pct >= 80 ? '#1f9d55' : pct >= 50 ? '#e8a317' : '#ee2024'}">${pct}%</div><div class="meter ${pct >= 80 ? '' : pct >= 50 ? 'warn' : 'bad'}"><span style="width:${pct}%"></span></div>`;
+  $('reasons').innerHTML = bad.length ? `<div class="rs"><b>أسباب البطء المحتملة:</b><ul>${bad.map(r => `<li>${esc(r.name)}: ${esc(r.tip)}</li>`).join('')}</ul></div>` : '<div class="rs good"><b>الموقع سريع.</b> لا توجد مشاكل ظاهرة.</div>';
+  btn.disabled = false; btn.textContent = 'أعد الفحص';
+}
+async function loadStorage() {
+  const box = $('stBox'); box.dataset.l = 1;
+  try {
+    const d = await api('/api/admin/storage'), limit = d.limitMB * 1048576, docsBytes = d.cols.reduce((a, c) => a + c.bytes, 0);
+    const used = d.db ? d.db.storageSize + d.db.indexSize : docsBytes, pct = Math.min(100, used / limit * 100), cl = pct >= 90 ? 'bad' : pct >= 70 ? 'warn' : '';
+    box.innerHTML = `<div class="big">${fmtB(used)} <span class="mute" style="font-size:16px">من ${d.limitMB} MB (${pct.toFixed(1)}%)</span></div>
+      <div class="meter ${cl}"><span style="width:${pct}%"></span></div>
+      ${pct >= 70 ? `<div class="rs"><b>المساحة تقترب من الحد.</b> احذف الطلبات القديمة أو نظّف الصور غير المستخدمة، أو ارفع خطة Atlas.</div>` : ''}
+      ${d.db ? `<p class="mute" style="font-size:14px">البيانات: ${fmtB(d.db.dataSize)} · التخزين الفعلي: ${fmtB(d.db.storageSize)} · الفهارس: ${fmtB(d.db.indexSize)}</p>` : ''}
+      <div class="tw"><table><tr><th>المجموعة</th><th>عدد السجلات</th><th>الحجم</th><th>أكبر سجل</th><th>النسبة</th></tr>
+      ${d.cols.map(c => `<tr><td>${esc(c.name)}</td><td>${c.docs}</td><td>${fmtB(c.bytes)}</td><td>${fmtB(c.max)}</td><td>${docsBytes ? (c.bytes / docsBytes * 100).toFixed(1) : 0}%</td></tr>`).join('')}</table></div>
+      <div class="rs ${d.orphanCount ? '' : 'good'}" style="margin-top:14px">${d.orphanCount ? `<b>${d.orphanCount} صورة غير مستخدمة (${fmtB(d.orphanBytes)})</b> رُفعت ولم تُربط بعضو أو طلب. <br><button class="red sm" style="margin-top:8px" onclick="cleanup()">حذف الصور غير المستخدمة</button>` : '<b>لا توجد صور غير مستخدمة.</b>'}</div>`;
+  } catch (e) { box.innerHTML = `<p style="color:#ee2024">${esc(e.message)}</p>`; }
+}
+async function cleanup() { if (!confirm('حذف الصور غير المستخدمة نهائيًا؟')) return; try { const r = await api('/api/admin/cleanup', 'POST'); toast(`تم حذف ${r.deleted} صورة (${fmtB(r.bytes)})`); loadStorage(); } catch (e) { toast(e.message); } }
 pv(); if (token) init().catch(() => {});
 $('pw').addEventListener('keydown', e => e.key === 'Enter' && login());
 </script></body></html>
