@@ -103,6 +103,7 @@ app.use((req, res, next) => {
     'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
     'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
   });
+  if (req.path.startsWith('/api/') && !req.path.startsWith('/api/img/')) res.set('X-Robots-Tag', 'noindex, nofollow');
   next();
 });
 // حدّ كبير فقط لمسارات رفع الصور، وحدّ صغير لباقي الطلبات
@@ -134,7 +135,7 @@ const originOf = req => {
   return (/^[a-z0-9.\-:]+$/i.test(h) ? req.protocol : 'https') + '://' + (/^[a-z0-9.\-:]+$/i.test(h) ? h : 'localhost');
 };
 app.get('/index.html', (_, res) => res.redirect(301, '/'));
-app.get('/', (req, res) => res.set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': CDN_HTML, 'Vary': 'Host' }).send(INDEX_HTML.replace(/%ORIGIN%/g, originOf(req))));
+app.get('/', (req, res) => res.set({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Language': 'ar', 'Cache-Control': CDN_HTML, 'Vary': 'Host', 'Link': `<${originOf(req)}/>; rel="canonical"` }).send(INDEX_HTML.replace(/%ORIGIN%/g, originOf(req))));
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '1d',
   setHeaders: (res, f) => res.set('Cache-Control', f.endsWith('.html') ? CDN_HTML : CDN_ASSET)
@@ -385,9 +386,74 @@ app.post('/api/admin/cleanup', auth, wrap(async (_, res) => {
 }));
 
 /* ========== SEO والصفحات ========== */
-const BUILT = new Date().toISOString().slice(0, 10);
-app.get('/robots.txt', (req, res) => res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${originOf(req)}/sitemap.xml\n`));
-app.get('/sitemap.xml', (req, res) => res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${originOf(req)}/</loc><lastmod>${BUILT}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>${originOf(req)}/og.png</image:loc><image:title>MH Company</image:title></image:image></url></urlset>`));
+let BUILT = new Date().toISOString().slice(0, 10);
+try { BUILT = fs.statSync(path.join(__dirname, 'public', 'index.html')).mtime.toISOString().slice(0, 10); } catch {}
+const xe = s => String(s ?? '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+const SEO_CACHE = 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400';
+
+app.get('/robots.txt', (req, res) => res.type('text/plain').set('Cache-Control', SEO_CACHE).send(
+`User-agent: *
+Allow: /
+Allow: /api/img/
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Googlebot-Image
+Allow: /
+Allow: /api/img/
+Disallow: /admin
+
+Sitemap: ${originOf(req)}/sitemap.xml
+`));
+
+app.get('/sitemap.xml', wrap(async (req, res) => {
+  const o = originOf(req);
+  // صور الأعمال والفريق تدخل خريطة الموقع إن توفرت القاعدة، وإلا تبقى الخريطة سليمة بدونها
+  let images = [{ loc: o + '/og.png', title: 'MH Company شركة برمجة في مصر' }];
+  try {
+    await connect();
+    const abs = u => (/^https?:\/\//i.test(u) ? u : o + u);
+    const works = await Work.find().sort({ order: 1, createdAt: -1 }).select('name description image').limit(100).lean();
+    works.forEach(w => w.image && images.push({ loc: abs(w.image), title: w.name, caption: w.description }));
+  } catch {}
+  const img = images.map(i => `<image:image><image:loc>${xe(i.loc)}</image:loc><image:title>${xe(i.title)}</image:title>${i.caption ? `<image:caption>${xe(i.caption)}</image:caption>` : ''}</image:image>`).join('');
+  res.type('application/xml').set('Cache-Control', SEO_CACHE).send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url><loc>${o}/</loc><lastmod>${BUILT}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><xhtml:link rel="alternate" hreflang="ar" href="${o}/"/><xhtml:link rel="alternate" hreflang="x-default" href="${o}/"/>${img}</url>
+</urlset>`);
+}));
+
+app.get('/site.webmanifest', (req, res) => res.type('application/manifest+json').set('Cache-Control', SEO_CACHE).send(JSON.stringify({
+  name: 'MH Company | شركة برمجة في مصر', short_name: 'MH Company',
+  description: 'تصميم وتطوير مواقع وبرامج كمبيوتر وإدارة صفحات فيسبوك.',
+  lang: 'ar', dir: 'rtl', start_url: '/', scope: '/', display: 'browser',
+  background_color: '#06070d', theme_color: '#06070d',
+  icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }, { src: '/og.png', sizes: '1200x630', type: 'image/png' }]
+})));
+
+app.get('/favicon.ico', (_, res) => res.set('Cache-Control', SEO_CACHE).redirect(301, '/favicon.svg'));
+
+// ملف تعريفي مختصر لمحركات البحث بالذكاء الاصطناعي (llms.txt)
+app.get('/llms.txt', (req, res) => res.type('text/plain; charset=utf-8').set('Cache-Control', SEO_CACHE).send(
+`# MH Company
+
+> شركة برمجة في مصر: تصميم وتطوير المواقع الإلكترونية، برمجة برامج الكمبيوتر المخصصة، وإدارة صفحات فيسبوك. عقد مكتوب قبل البدء، تسليم في الموعد، ودعم بعد التسليم.
+
+## الخدمات
+- تصميم وتطوير المواقع الإلكترونية: مواقع سريعة ومتجاوبة مع لوحة تحكم لإدارة المحتوى.
+- برمجة برامج الكمبيوتر المخصصة: برامج سطح المكتب التي تنظّم العمل وتوفّر الوقت.
+- إدارة صفحات فيسبوك: نشر وجدولة وتنسيق المحتوى ومتابعة الأداء.
+
+## روابط
+- [الصفحة الرئيسية](${originOf(req)}/)
+- [ابدأ مشروعك](${originOf(req)}/#start)
+- [الأعمال](${originOf(req)}/#works)
+- [الأسئلة الشائعة](${originOf(req)}/#faq)
+
+## التواصل
+- واتساب: +201110742678
+- المؤسس: محمد أحمد حلمي عابورة (https://mohamedahmedhelmi.vercel.app/)
+`));
 
 app.get('/admin', (_, res) => res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).sendFile(path.join(__dirname, 'public', 'admin.html')));
 
