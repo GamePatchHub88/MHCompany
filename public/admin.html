@@ -47,6 +47,27 @@ h2{font-size:20px;margin-bottom:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;text-align:start;border-bottom:1px solid var(--line)}
 .tw{overflow-x:auto}
 @media(max-width:600px){input,textarea,select{font-size:16px}.item,.box{min-width:0}.det{max-height:220px}.top{padding:10px 12px}.top img{height:34px}.tabs button{padding:8px 12px;font-size:14px}.box{padding:16px}.chk{grid-template-columns:28px 1fr}.chk b.v{grid-column:2;white-space:normal}.stat b{font-size:28px}}
+
+/* العقود */
+.cform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cform .two>*{min-width:0}
+.ins{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}.ins label{margin:0}
+.tag.draft{background:#fff1c2}.tag.signed{background:#c9f1d6}.tag.cancelled{background:#ffd3d4}
+#ctOverlay{position:fixed;inset:0;background:rgba(10,14,28,.78);z-index:20;overflow:auto;padding:16px}
+#ctOverlay[hidden]{display:none}
+.ctbar{max-width:794px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap}
+.paper{max-width:794px;margin:0 auto;background:#fff;color:#16181d;padding:44px 48px;border-radius:6px;font-size:14.5px;line-height:1.9;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.paper .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #16181d;padding-bottom:14px;margin-bottom:18px}
+.paper .hd img{height:78px}.paper .hd h1{font-size:28px;margin:0;font-weight:800}.paper .hd p{margin:0;color:#ee2024}.paper .hd small{display:block;color:#5d636d;margin-top:6px}
+.paper .pt{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px}
+.paper .pt div{border-inline-start:4px solid #16181d;padding:2px 12px}.paper .pt b{display:block}
+.paper h4{color:#ee2024;font-size:16px;margin:16px 0 2px}.paper p,.paper li{margin:0}.paper ul{margin:0;padding-inline-start:22px}
+.paper .pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0}
+.paper .pay div{border:1px solid #c9ccd3;border-radius:8px;padding:6px 10px;text-align:center;font-size:13px;color:#5d636d}.paper .pay b{display:block;color:#16181d;font-size:16px}
+.paper .sg{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px}.paper .sg div{border-top:2px solid #16181d;padding-top:6px;font-weight:700}
+.paper .sg span{display:block;font-weight:400;margin-top:26px;color:#5d636d}
+.paper .no{display:flex;justify-content:space-between;color:#5d636d;font-size:13px;margin-bottom:8px}
+@media(max-width:600px){.paper{padding:22px 16px}.paper .pt,.paper .sg{grid-template-columns:1fr}.cform .two,.ins{grid-template-columns:1fr}.paper .hd{flex-direction:column}}
+@media print{body>*:not(#ctOverlay){display:none!important}#ctOverlay{position:static;background:none;padding:0;overflow:visible}.ctbar{display:none}.paper{box-shadow:none;border-radius:0;max-width:none;padding:0}@page{size:A4;margin:16mm}.paper h4,.paper .pt,.paper .sg{break-inside:avoid}}
 </style></head>
 <body>
 <div id="login"><h2>تسجيل الدخول</h2>
@@ -57,7 +78,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;t
   <div class="top"><img src="/logo-light.svg" alt="MH Company">
     <div class="tabs" id="tabs">
       <button data-t="dash" class="on">الرئيسية</button><button data-t="team">الفريق</button><button data-t="works">الأعمال</button>
-      <button data-t="reqs">طلبات العمل <span id="badge2"></span></button>
+      <button data-t="reqs">طلبات العمل <span id="badge2"></span></button><button data-t="cts">العقود</button>
       <button data-t="apps">طلبات التوظيف <span id="badge"></span></button><button data-t="set">الإعدادات</button><button data-t="perf">الأداء والتخزين</button>
     </div>
     <span><small style="opacity:.6">v2</small> <a href="/" target="_blank" style="color:#fff">الموقع ↗</a> <button class="ghost sm" onclick="logout()">خروج</button></span>
@@ -93,6 +114,28 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;t
         <select id="rst" onchange="renderReqs()"><option value="">كل الحالات</option><option value="new">جديد</option><option value="contacted">تم التواصل</option><option value="done">مكتمل</option></select></div>
       <div class="grid" id="reqs"></div></section>
 
+    <section id="t-cts" hidden>
+      <div class="box cform"><h2 id="ctT">إصدار عقد جديد</h2>
+        <div class="two"><label>الطرف الأول (مقدّم الخدمة)<input id="cProv" maxlength="120" value="محمد أحمد حلمي السيد أحمد عابورة"></label>
+          <label>نوع الخدمة<select id="cSvc"><option value="website">تطوير موقع</option><option value="desktop">برنامج كمبيوتر</option><option value="pages">إدارة صفحات</option><option value="other">شيء آخر</option></select></label></div>
+        <div class="two"><label>اسم العميل (الطرف الثاني)<input id="cName" maxlength="120"></label>
+          <label>هاتف العميل <input id="cPhone" dir="ltr" maxlength="25" inputmode="tel"></label></div>
+        <label>عنوان العميل (اختياري)<input id="cAddr" maxlength="200"></label>
+        <label>موضوع العقد (ما الذي سيُنفَّذ بالتفصيل)<textarea id="cSubj" rows="3" maxlength="800" placeholder="مثال: تصميم وتطوير موقع تعريفي لشركة ... مع لوحة تحكم لإدارة المحتوى."></textarea></label>
+        <div class="two"><label>تاريخ بدء العمل<input id="cStart" type="date"></label>
+          <label>المدة / موعد التسليم<input id="cDur" maxlength="120" placeholder="مثال: 30 يومًا من تاريخ استلام الدفعة الأولى"></label></div>
+        <div class="two"><label>إجمالي الأتعاب (جنيه)<input id="cTotal" type="number" min="0" inputmode="decimal"></label>
+          <label>دفعة شهرية للصيانة (اختياري)<input id="cMonthly" type="number" min="0" inputmode="decimal"></label></div>
+        <b style="font-size:14px">الدفعات</b>
+        <div id="cIns" style="margin-top:8px"></div>
+        <button class="ghost sm" type="button" onclick="addIns()">+ إضافة دفعة</button>
+        <br><br><label>شروط إضافية (اختياري، سطر لكل بند)<textarea id="cExtra" rows="3" maxlength="1500"></textarea></label>
+        <label>الحالة<select id="cStatus"><option value="draft">مسودة</option><option value="signed">موقّع</option><option value="cancelled">ملغي</option></select></label>
+        <div class="mrow" style="flex-wrap:wrap"><button class="red" onclick="saveContract(true)">حفظ ومعاينة</button><button class="ghost" onclick="saveContract(false)">حفظ فقط</button><button class="ghost" onclick="resetContract()">عقد جديد</button></div>
+      </div>
+      <div class="bar"><input id="cq" placeholder="بحث برقم العقد أو اسم العميل" oninput="renderContracts()"><select id="cst" onchange="renderContracts()"><option value="">كل الحالات</option><option value="draft">مسودة</option><option value="signed">موقّع</option><option value="cancelled">ملغي</option></select><button class="ghost" onclick="exportContracts()">تصدير CSV</button></div>
+      <div class="grid" id="cList"></div></section>
+
     <section id="t-apps" hidden>
       <div class="bar"><input id="q" placeholder="بحث بالاسم أو المسمى" oninput="renderApps()">
         <select id="st" onchange="renderApps()"><option value="">كل الحالات</option><option value="new">جديد</option><option value="accepted">مقبول</option><option value="rejected">مرفوض</option></select>
@@ -113,6 +156,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;t
       <p class="mute" style="font-size:13px;margin-top:10px">قد يستغرق ظهور التغييرات للزوار حتى دقيقة بسبب التخزين المؤقت للسرعة.</p></div></section>
   </div>
 </div>
+<div id="ctOverlay" hidden><div class="ctbar"><button class="red" onclick="window.print()">طباعة / حفظ PDF</button><button class="ghost" onclick="closePaper()">إغلاق</button></div><div class="paper" id="paper"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -123,6 +167,8 @@ const ST = { new: 'جديد', accepted: 'مقبول', rejected: 'مرفوض' };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 let token = store.get('t'), editId = null, team = [], apps = [], photo = '', works = [], reqs = [], wEditId = null, wImage = '';
 const RST = { new: 'جديد', contacted: 'تم التواصل', done: 'مكتمل' };
+const CST = { draft: 'مسودة', signed: 'موقّع', cancelled: 'ملغي' };
+let contracts = [], cEditId = null;
 const SVC = { website: 'تطوير موقع', desktop: 'برنامج كمبيوتر', pages: 'إدارة صفحات', other: 'شيء آخر' };
 let toastT; const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = 'none', 2800); };
 const api = async (url, method = 'GET', body) => {
@@ -151,13 +197,13 @@ function shrink(file, max = 600) {
 }
 $('tabs').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (!t) return;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ['dash','team','works','reqs','apps','set','perf'].forEach(x => $('t-' + x).hidden = x !== t);
+  ['dash','team','works','reqs','cts','apps','set','perf'].forEach(x => $('t-' + x).hidden = x !== t);
   if (t === 'perf' && !$('stBox').dataset.l) loadStorage(); };
 
 async function init() {
   $('login').hidden = true; $('app').hidden = false;
   const s = await api(fresh('/api/settings')); $('jobsOpen').value = s.jobsOpen === 'false' ? 'false' : 'true';
-  const r = await Promise.allSettled([loadTeam(), loadApps(), loadWorks(), loadReqs()]);
+  const r = await Promise.allSettled([loadTeam(), loadApps(), loadWorks(), loadReqs(), loadContracts()]);
   const bad = r.filter(x => x.status === 'rejected');
   if (bad.length) { const b = document.createElement('div'); b.style.cssText = 'background:#ffd3d4;border:1px solid #ee2024;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-weight:700';
     b.textContent = 'تعذّر تحميل بعض البيانات (' + bad[0].reason.message + '). إن كان الخطأ «غير موجود» فملف server.js القديم ما زال منشورًا: ارفع server.js الجديد وأعد النشر ثم حدّث الصفحة.'; document.querySelector('.w').prepend(b); }
@@ -166,7 +212,7 @@ function renderStats() {
   const n = apps.filter(a => a.status === 'new').length;
   const rn = reqs.filter(r => r.status === 'new').length;
   $('badge2').textContent = rn ? `(${rn})` : '';
-  $('stats').innerHTML = [['أعضاء الفريق', team.length], ['الأعمال', works.length], ['طلبات عمل جديدة', rn], ['طلبات توظيف', apps.length], ['توظيف جديد', n], ['مقبول', apps.filter(a => a.status === 'accepted').length]]
+  $('stats').innerHTML = [['أعضاء الفريق', team.length], ['الأعمال', works.length], ['طلبات عمل جديدة', rn], ['طلبات توظيف', apps.length], ['توظيف جديد', n], ['مقبول', apps.filter(a => a.status === 'accepted').length], ['العقود الصادرة', contracts.length], ['العقود الموقّعة', contracts.filter(c => c.status === 'signed').length], ['قيمة العقود الموقّعة (جنيه)', money(contracts.filter(c => c.status === 'signed').reduce((a, c) => a + (c.totalFee || 0), 0))]]
     .map(([l, v]) => `<div class="stat"><b>${v}</b>${l}</div>`).join('');
   $('badge').textContent = n ? `(${n})` : '';
   $('recentReq').innerHTML = reqs.slice(0, 5).map(r => `<div class="mrow" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><b>${esc(r.name)}</b><span class="mute">${esc(SVC[r.service] || '')}</span><span class="tag ${r.status}">${RST[r.status]}</span></div>`).join('') || '<p class="mute">لا توجد طلبات عمل بعد.</p>';
@@ -226,7 +272,7 @@ function renderReqs() {
     <div><a href="tel:${esc(ph)}" dir="ltr">${esc(r.phone)}</a> · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer">واتساب ↗</a></div>
     <div class="mute" style="font-size:12px">${new Date(r.createdAt).toLocaleString('ar-EG')}</div>
     <div class="mrow"><select onchange="setRst('${r._id}',this.value)">${Object.entries(RST).map(([k, v]) => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
-    <button class="sm red" onclick="delR('${r._id}')">حذف</button></div></div>`; }).join('') || '<p class="mute">لا توجد طلبات عمل مطابقة.</p>';
+    <button class="sm" onclick="reqToContract('${r._id}')">إصدار عقد</button><button class="sm red" onclick="delR('${r._id}')">حذف</button></div></div>`; }).join('') || '<p class="mute">لا توجد طلبات عمل مطابقة.</p>';
 }
 async function setRst(id, status) { try { await api('/api/requests/' + id, 'PUT', { status }); loadReqs(); toast('تم التحديث'); } catch (e) { toast(e.message); } }
 async function delR(id) { if (!confirm('حذف الطلب نهائيًا؟')) return; try { await api('/api/requests/' + id, 'DELETE'); loadReqs(); toast('تم الحذف'); } catch (e) { toast(e.message); } }
@@ -316,6 +362,89 @@ async function loadStorage() {
   } catch (e) { box.innerHTML = `<p style="color:#ee2024">${esc(e.message)}</p>`; }
 }
 async function cleanup() { if (!confirm('حذف الصور غير المستخدمة نهائيًا؟')) return; try { const r = await api('/api/admin/cleanup', 'POST'); toast(`تم حذف ${r.deleted} صورة (${fmtB(r.bytes)})`); loadStorage(); } catch (e) { toast(e.message); } }
+// العقود
+const money = n => Number(n || 0).toLocaleString('ar-EG');
+const ARD = ['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
+const SVCT = { website: 'الموقع الإلكتروني', desktop: 'برنامج الكمبيوتر', pages: 'صفحة (صفحات) فيس بوك', other: 'المشروع' };
+function addIns(amount = '', due = '') {
+  const d = document.createElement('div'); d.className = 'ins';
+  d.innerHTML = `<label>المبلغ<input type="number" min="0" class="iA" inputmode="decimal" value="${esc(amount)}"></label><label>موعد/شرط السداد<input class="iD" maxlength="120" placeholder="عند التعاقد" value="${esc(due)}"></label><button type="button" class="sm red" onclick="this.parentNode.remove()">حذف</button>`;
+  $('cIns').appendChild(d);
+}
+function ctForm() {
+  return { providerName: $('cProv').value.trim(), clientName: $('cName').value.trim(), clientPhone: $('cPhone').value.trim(), clientAddress: $('cAddr').value.trim(), service: $('cSvc').value,
+    subject: $('cSubj').value.trim(), startDate: $('cStart').value, duration: $('cDur').value.trim(), totalFee: Number($('cTotal').value) || 0, monthlyFee: Number($('cMonthly').value) || 0,
+    installments: [...document.querySelectorAll('#cIns .ins')].map(r => ({ amount: Number(r.querySelector('.iA').value) || 0, due: r.querySelector('.iD').value.trim() })).filter(i => i.amount > 0),
+    extraTerms: $('cExtra').value.trim(), status: $('cStatus').value };
+}
+function resetContract() {
+  cEditId = null; ['cName','cPhone','cAddr','cSubj','cStart','cDur','cTotal','cMonthly','cExtra'].forEach(f => $(f).value = '');
+  $('cProv').value = 'محمد أحمد حلمي السيد أحمد عابورة'; $('cSvc').value = 'website'; $('cStatus').value = 'draft'; $('cIns').innerHTML = ''; addIns(); $('ctT').textContent = 'إصدار عقد جديد';
+}
+async function loadContracts() { contracts = await api(fresh('/api/contracts')); renderContracts(); renderStats(); }
+function renderContracts() {
+  const q = $('cq').value.trim().toLowerCase();
+  const st = $('cst').value, l = contracts.filter(c => (!st || c.status === st) && (!q || (c.number + c.clientName).toLowerCase().includes(q)));
+  $('cList').innerHTML = l.map(c => `<div class="item"><div><b>${esc(c.number)}</b> <span class="tag ${c.status}">${CST[c.status]}</span></div>
+    <div>${esc(c.clientName)}</div><div class="mute" style="font-size:14px">${esc(SVC[c.service] || '')} · ${money(c.totalFee)} جنيه</div>
+    <div class="mute" style="font-size:12px">${new Date(c.createdAt).toLocaleDateString('ar-EG')}</div>
+    <div class="mrow" style="flex-wrap:wrap"><button class="sm red" onclick="viewContract('${c._id}')">عرض / طباعة</button><button class="sm" onclick="editContract('${c._id}')">تعديل</button><button class="sm ghost" onclick="dupContract('${c._id}')">نسخ</button><button class="sm ghost" onclick="delContract('${c._id}')">حذف</button></div></div>`).join('') || '<p class="mute">لا توجد عقود بعد.</p>';
+}
+async function saveContract(show) {
+  const b = ctForm();
+  if (!b.clientName || !b.subject) return toast('اسم العميل وموضوع العقد مطلوبان');
+  if (!b.totalFee) return toast('اكتب إجمالي الأتعاب');
+  try {
+    const c = await (cEditId ? api('/api/contracts/' + cEditId, 'PUT', b) : api('/api/contracts', 'POST', b));
+    await loadContracts(); toast('تم الحفظ — ' + c.number);
+    if (show) { openPaper(c); cEditId = c._id; $('ctT').textContent = 'تعديل العقد ' + c.number; } else resetContract();
+  } catch (e) { toast(e.message); }
+}
+function editContract(id) {
+  const c = contracts.find(x => x._id === id); if (!c) return; cEditId = id;
+  $('cProv').value = c.providerName; $('cName').value = c.clientName; $('cPhone').value = c.clientPhone || ''; $('cAddr').value = c.clientAddress || ''; $('cSvc').value = c.service;
+  $('cSubj').value = c.subject; $('cStart').value = c.startDate || ''; $('cDur').value = c.duration || ''; $('cTotal').value = c.totalFee || ''; $('cMonthly').value = c.monthlyFee || '';
+  $('cExtra').value = c.extraTerms || ''; $('cStatus').value = c.status; $('cIns').innerHTML = ''; (c.installments.length ? c.installments : [{}]).forEach(i => addIns(i.amount || '', i.due || ''));
+  $('ctT').textContent = 'تعديل العقد ' + c.number; scrollTo(0, 0);
+}
+async function delContract(id) { if (!confirm('حذف هذا العقد نهائيًا؟')) return; try { await api('/api/contracts/' + id, 'DELETE'); if (cEditId === id) resetContract(); loadContracts(); toast('تم الحذف'); } catch (e) { toast(e.message); } }
+function dupContract(id) { editContract(id); cEditId = null; $('cStatus').value = 'draft'; $('ctT').textContent = 'عقد جديد (نسخة من عقد سابق)'; toast('عدّل البيانات ثم احفظ لإصدار رقم جديد'); }
+function reqToContract(id) {
+  const r = reqs.find(x => x._id === id); if (!r) return; resetContract();
+  $('cName').value = r.name; $('cPhone').value = r.phone; $('cSvc').value = r.service; $('cSubj').value = r.details.slice(0, 800);
+  const b = parseInt(String(r.budget).replace(/[^\d]/g, ''), 10); if (b) $('cTotal').value = b;
+  document.querySelector('[data-t=cts]').click(); scrollTo(0, 0); toast('تمت تعبئة العقد من الطلب، راجعه ثم احفظ');
+}
+function exportContracts() {
+  const q = s => '"' + String(s ?? '').replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"';
+  const rows = [['رقم العقد','العميل','الهاتف','الخدمة','الإجمالي','الحالة','التاريخ'], ...contracts.map(c => [c.number, c.clientName, c.clientPhone, SVC[c.service], c.totalFee, CST[c.status], c.createdAt])];
+  const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+  Object.assign(document.createElement('a'), { href: url, download: 'contracts.csv' }).click();
+}
+function viewContract(id) { const c = contracts.find(x => x._id === id); if (c) openPaper(c); }
+function closePaper() { $('ctOverlay').hidden = true; document.body.style.overflow = ''; }
+function openPaper(c) { $('paper').innerHTML = paperHtml(c); $('ctOverlay').hidden = false; $('ctOverlay').scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function paperHtml(c) {
+  const dt = c.startDate ? new Date(c.startDate + 'T00:00:00').toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) : '....................';
+  const ins = c.installments || [], sum = ins.reduce((a, i) => a + i.amount, 0);
+  const pays = ins.map((i, k) => `<div>الدفعة ${ARD[k] || k + 1}<b>${money(i.amount)} جنيه</b>${i.due ? esc(i.due) : ''}</div>`).join('') + (c.monthlyFee ? `<div>دفعة شهرية للصيانة<b>${money(c.monthlyFee)} جنيه / شهريًا</b></div>` : '');
+  const extra = (c.extraTerms || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const what = SVCT[c.service] || SVCT.other;
+  return `<div class="hd"><div><h1>عقد عمل حر (فري لانس)</h1><p>تطوير مواقع وبرامج وإدارة صفحات</p><small>رقم العقد: ${esc(c.number)} · التاريخ: ${new Date(c.createdAt || Date.now()).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })}</small></div><img src="/logo.svg" alt="MH Company"></div>
+  <div class="pt"><div><b>الطرف الأول (مقدّم الخدمة)</b>${esc(c.providerName)}<br>MH Company — نشاط حر تجاري خاص غير مسجَّل</div>
+  <div><b>الطرف الثاني (العميل)</b>${esc(c.clientName)}${c.clientPhone ? '<br>الهاتف: <span dir="ltr">' + esc(c.clientPhone) + '</span>' : ''}${c.clientAddress ? '<br>' + esc(c.clientAddress) : ''}</div></div>
+  <h4>1) موضوع العقد</h4><p>اتفق الطرفان على قيام الطرف الأول بتنفيذ وصيانة ${what} الخاص بالطرف الثاني، على النحو التالي: ${esc(c.subject)}<br>ويشمل ذلك التصميم والبرمجة والتحديثات المتفق عليها.</p>
+  <h4>2) مدة العمل</h4><p>يبدأ العمل بتاريخ ${dt}${c.duration ? '، ومدة التنفيذ: ' + esc(c.duration) : ''}، ويستمر حتى تسليم المشروع${c.monthlyFee ? '، ثم تستمر الصيانة والمتابعة شهريًا إلى أن يتفق الطرفان على تاريخ إنهاء العمل' : ''}.</p>
+  <h4>3) الأتعاب والدفعات</h4><p>إجمالي الأتعاب المتفق عليها <b>${money(c.totalFee)} جنيهًا مصريًا</b>${ins.length ? '، وتُسدَّد على دفعات متتابعة كما يلي:' : '.'}</p>${pays ? `<div class="pay">${pays}</div>` : ''}${ins.length && sum !== c.totalFee ? `<p style="color:#b45309;font-size:13px">ملاحظة: مجموع الدفعات (${money(sum)}) لا يساوي إجمالي الأتعاب (${money(c.totalFee)}).</p>` : ''}<p>يُحدَّد موعد إنهاء العمل باتفاق الطرفين.</p>
+  <h4>4) التزامات الطرف الأول</h4><p>تنفيذ الأعمال بجودة واحترافية وفي مواعيدها، والحفاظ على سرية بيانات الدخول والمعلومات التجارية، وإعادة أي صلاحيات للطرف الثاني عند انتهاء التعاون.</p>
+  <h4>5) التزامات الطرف الثاني</h4><p>توفير المحتوى والصلاحيات اللازمة في وقتها، والرد على الاستفسارات، وسداد المستحقات في مواعيدها.</p>
+  <h4>6) الملكية</h4><p>يملك الطرف الثاني المشروع ومحتواه بعد سداد المستحقات، ويحق للطرف الأول عرض العمل ضمن معرض أعماله ما لم يُتفق على غير ذلك.</p>
+  <h4>7) حدود المسؤولية</h4><p>لا يضمن الطرف الأول نتائج محددة (متابعين أو مبيعات)، ولا يتحمل مسؤولية أعطال خدمات الغير (الاستضافة والدومين وبوابات الدفع) ما لم تنتج عن مخالفة منه.</p>
+  <h4>8) الإنهاء والأحكام العامة</h4><p>يحق لأي طرف إنهاء التعاون بإخطار كتابي (رسالة)، ويستحق الطرف الأول أتعاب ما نُفِّذ فعليًا حتى الإنهاء مع تسليم الملفات والصلاحيات. يوثّق هذا العقد اتفاقًا قائمًا ودّيًا، وتُسوّى الخلافات بالتفاهم أولًا، وإلا فوفق القانون المصري. حُرّر من نسختين بيد كل طرف نسخة.</p>
+  ${extra.length ? `<h4>9) شروط إضافية</h4><ul>${extra.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  <div class="sg"><div>الطرف الأول<br>${esc(c.providerName)}<span>التوقيع: ____________</span></div><div>الطرف الثاني<br>${esc(c.clientName)}<span>التوقيع: ____________</span></div></div>`;
+}
+addIns();
 pv(); wpv(); if (token) init().catch(e => toast(e.message));
 $('pw').addEventListener('keydown', e => e.key === 'Enter' && login());
 </script></body></html>

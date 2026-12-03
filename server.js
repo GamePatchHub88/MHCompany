@@ -60,6 +60,27 @@ const requestSchema = new mongoose.Schema({
 requestSchema.index({ createdAt: -1 });
 const WorkRequest = mongoose.model('WorkRequest', requestSchema);
 
+// العقود الصادرة من لوحة الإدارة
+const contractSchema = new mongoose.Schema({
+  seq: { type: Number, required: true },
+  number: { type: String, required: true, unique: true },
+  providerName: { type: String, required: true, trim: true, maxlength: 120 },
+  clientName: { type: String, required: true, trim: true, maxlength: 120 },
+  clientPhone: { type: String, default: '', maxlength: 25 },
+  clientAddress: { type: String, default: '', maxlength: 200 },
+  service: { type: String, enum: SERVICES, default: 'website' },
+  subject: { type: String, required: true, trim: true, maxlength: 800 },
+  startDate: { type: String, default: '', maxlength: 10 },
+  duration: { type: String, default: '', maxlength: 120 },
+  totalFee: { type: Number, default: 0, min: 0 },
+  installments: [{ _id: false, amount: { type: Number, min: 0 }, due: { type: String, maxlength: 120 } }],
+  monthlyFee: { type: Number, default: 0, min: 0 },
+  extraTerms: { type: String, default: '', maxlength: 1500 },
+  status: { type: String, enum: ['draft', 'signed', 'cancelled'], default: 'draft' }
+}, { timestamps: true });
+contractSchema.index({ createdAt: -1 });
+const Contract = mongoose.model('Contract', contractSchema);
+
 /* ========== أدوات مساعدة ========== */
 const httpErr = (status, message) => Object.assign(new Error(message), { status, expose: true });
 // Express 4 لا يلتقط أخطاء الدوال غير المتزامنة، فبدونه يتعلّق الطلب حتى انتهاء المهلة
@@ -254,6 +275,42 @@ app.put('/api/requests/:id', auth, wrap(async (req, res) => {
 }));
 app.delete('/api/requests/:id', auth, wrap(async (req, res) => { await WorkRequest.findByIdAndDelete(req.params.id); res.json({ ok: true }); }));
 
+/* ========== العقود (إدارة) ========== */
+const CT_STATUS = ['draft', 'signed', 'cancelled'];
+const contractBody = b => {
+  const str = (v, n) => String(v ?? '').trim().slice(0, n);
+  const num = v => { const x = Number(v); return Number.isFinite(x) && x >= 0 ? Math.round(x * 100) / 100 : 0; };
+  const o = {
+    providerName: str(b.providerName, 120), clientName: str(b.clientName, 120), clientPhone: str(b.clientPhone, 25), clientAddress: str(b.clientAddress, 200),
+    service: SERVICES.includes(b.service) ? b.service : 'other', subject: str(b.subject, 800),
+    startDate: /^\d{4}-\d{2}-\d{2}$/.test(String(b.startDate || '')) ? b.startDate : '', duration: str(b.duration, 120),
+    totalFee: num(b.totalFee), monthlyFee: num(b.monthlyFee), extraTerms: str(b.extraTerms, 1500),
+    installments: (Array.isArray(b.installments) ? b.installments : []).slice(0, 12).map(i => ({ amount: num(i && i.amount), due: str(i && i.due, 120) })).filter(i => i.amount > 0),
+    status: CT_STATUS.includes(b.status) ? b.status : 'draft'
+  };
+  if (!o.providerName) throw httpErr(400, 'اسم الطرف الأول مطلوب');
+  if (!o.clientName) throw httpErr(400, 'اسم العميل مطلوب');
+  if (!o.subject) throw httpErr(400, 'موضوع العقد مطلوب');
+  return o;
+};
+app.get('/api/contracts', auth, wrap(async (_, res) => res.json(await Contract.find().sort({ createdAt: -1 }).limit(500).lean())));
+app.post('/api/contracts', auth, wrap(async (req, res) => {
+  const body = contractBody(req.body), year = new Date().getFullYear();
+  for (let i = 0; i < 4; i++) { // إعادة المحاولة عند تزامن إصدارين بنفس الرقم
+    const last = await Contract.findOne().sort({ seq: -1 }).select('seq').lean();
+    const seq = (last ? last.seq : 0) + 1;
+    try { return res.status(201).json(await Contract.create({ ...body, seq, number: `MH-${year}-${String(seq).padStart(3, '0')}` })); }
+    catch (e) { if (e.code !== 11000) throw e; }
+  }
+  throw httpErr(409, 'تعذّر إصدار رقم العقد، حاول مرة أخرى');
+}));
+app.put('/api/contracts/:id', auth, wrap(async (req, res) => {
+  const c = await Contract.findByIdAndUpdate(req.params.id, contractBody(req.body), { new: true, runValidators: true });
+  if (!c) throw httpErr(404, 'العقد غير موجود');
+  res.json(c);
+}));
+app.delete('/api/contracts/:id', auth, wrap(async (req, res) => { await Contract.findByIdAndDelete(req.params.id); res.json({ ok: true }); }));
+
 /* ========== التقديم (عام) ========== */
 app.post('/api/apply', wrap(async (req, res) => {
   const { name, jobTitle, projectsLink, cardImage, website } = req.body;
@@ -314,7 +371,7 @@ app.get('/api/admin/storage', auth, async (_, res) => {
       return { name, docs: r.docs, bytes: r.bytes, max: r.max };
     };
     const [cols, db, o] = await Promise.all([
-      Promise.all([['الصور', Img], ['طلبات التقديم', Application], ['طلبات العمل', WorkRequest], ['الأعمال', Work], ['أعضاء الفريق', Member], ['الإعدادات', Setting]].map(stat)),
+      Promise.all([['الصور', Img], ['طلبات التقديم', Application], ['طلبات العمل', WorkRequest], ['العقود', Contract], ['الأعمال', Work], ['أعضاء الفريق', Member], ['الإعدادات', Setting]].map(stat)),
       mongoose.connection.db.stats().then(s => ({ dataSize: s.dataSize, storageSize: s.storageSize, indexSize: s.indexSize })).catch(() => null),
       orphans()
     ]);
